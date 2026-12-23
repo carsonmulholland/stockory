@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Stockory: a free game that teaches you the stock market. Predict real stocks, play daily, beat bots and friends.">
+<meta name="theme-color" content="#2747e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stockory">
 <title>Stockory stock picks</title>
 <meta name="claude:search" content="Stockory, a free stock prediction game: call whether the biggest US stocks will rise or fall each week, then get scored on real closing prices after Friday. Beginner mode has 12 well-known stocks; Pro mode adds up to 36 with sector filters, sorting and deeper stats. Includes a daily challenge everyone shares, a personal coach that analyzes your picks, a daily market recap, sector bars, Higher or Lower, head-to-head charts, a what-if calculator, market moments quizzes, trophies, a glossary, tap-to-open price charts, a heatmap of last week, a practice mode that replays past weeks, four bots to beat, a leaderboard, short lessons and an About page. Bright blue hero with a ticker tape and white cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +59,7 @@ var V='https://www.gstatic.com/firebasejs/10.12.2/';
 function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 var ready=(async function(){await load(V+'firebase-app-compat.js');await Promise.all([load(V+'firebase-auth-compat.js'),load(V+'firebase-firestore-compat.js')]);
   firebase.initializeApp({apiKey:F.apiKey,authDomain:F.authDomain||F.projectId+'.firebaseapp.com',projectId:F.projectId,appId:F.appId});
-  var auth=firebase.auth(),fs=firebase.firestore();
+  var auth=firebase.auth(),fs=firebase.firestore();try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
   var u=await new Promise(function(r){var off=auth.onAuthStateChanged(function(x){if(x){off();r(x)}});auth.signInAnonymously().catch(function(){r(null)})});
   var prices={onSnapshot:function(cb,err){fetch('prices.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('no prices file');return r.json()}).then(function(a){cb({docs:a.map(function(x){return{id:x.id,data:function(){return x.d}}}),metadata:{fromCache:false}})}).catch(function(e){err&&err(e)});return function(){}}};
   var db={collection:function(n){return n==='prices'?prices:fs.collection(n)},doc:function(p){return fs.doc(p)}};
@@ -80,7 +88,7 @@ nav a:hover{color:var(--brand)}
 <header><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/><rect x="7" y="17" width="4" height="8" rx="1.5" fill="#fff" opacity=".7"/><rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff" opacity=".85"/><rect x="21" y="7" width="4" height="18" rx="1.5" fill="var(--sun)"/></svg>Stockory</a>
 <nav class="scroll">
-<a href="#predict">Predict</a><a href="#portfolio">Portfolio</a><a href="#parties">Parties</a><a href="#champ">Contest</a><a href="#practice">Practice</a><a href="#arcade">Games</a><a href="#leaderboard">Leaderboard</a><a href="#learn">Learn</a><a href="#invest">Invest</a><a href="#history">My picks</a><a href="#about">About</a>
+<a href="#predict">Predict</a><a href="#daily">Daily</a><a href="#portfolio">Portfolio</a><a href="#parties">Parties</a><a href="#champ">Contest</a><a href="#arcade">Games</a><a href="#leaderboard">Leaderboard</a><a href="#learn">Learn</a><a href="#invest">Invest</a><a href="#reviews">Reviews</a><a href="#about">About</a>
 </nav>
 <div class="mode" role="group" aria-label="Game mode"><button type="button" id="mBeg" aria-pressed="true">Beginner</button><button type="button" id="mPro" aria-pressed="false">Pro</button></div>
 </div></header>
@@ -118,10 +126,12 @@ nav a:hover{color:var(--brand)}
 <div class="tape" aria-hidden="true"><div id="tape"></div></div>
 <div class="band"><div class="wrap hero">
 <div>
+<p class="kick">Learn the stock market by playing</p>
 <h1>Can you call the market <em>this week?</em></h1>
 <p>Pick which of the biggest US stocks will rise or fall, go head to head with four bots and other players, and learn how the market really moves. Free to play. No money involved.</p>
-<div class="cta"><a class="a1" href="#predict">Make this week's picks</a><a class="a2" href="#arcade">Play today's challenge</a><a class="a2" href="#practice">Practice a past week</a><a class="a2" href="#champ">Free monthly contest</a></div>
+<div class="cta"><a class="a1" href="#predict">Make this week's picks</a><a class="a2" href="#daily">Today's daily picks</a><a class="a2" href="#arcade">Quick games</a><a class="a2" href="#champ">Free monthly contest</a></div>
 <div id="streak" class="vstreak"></div>
+<div class="inst"><button type="button" class="linkbtn" data-install>📲 Add Stockory to your phone</button> <span id="instMsg" class="sub"></span></div>
 <div class="facts"><div><b id="fN">12</b>real stocks</div><div><b>4</b>bots to beat</div><div><b id="fLock">–</b>until picks lock</div></div>
 </div>
 <div class="heat"><h3>Last week's moves<span id="heatLbl"></span></h3><div id="heat"></div></div>
@@ -197,8 +207,35 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 #clear{background:transparent;color:#fff;border:1.5px solid rgb(255 255 255/.5)}
 #status{font-size:14px;opacity:.85}
 </style>
+<style>
+.kick{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:rgb(255 196 61/.18);color:var(--sun);font-weight:800;font-size:14px;letter-spacing:.02em}
+.inst{margin-top:10px;font-size:15px}.inst .linkbtn{color:inherit}
+#daily .pf,#reviews .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
+.dplist{display:grid;gap:8px}
+.dprow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.dpbtn{display:flex;gap:6px;flex:none}
+.dpbtn button,.mcopts button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap}
+.dpbtn button.on.up{background:var(--slate);border-color:var(--slate);color:#fff}
+.dpbtn button.on.dn{background:var(--red);border-color:var(--red);color:#fff}
+.mcopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mcopts button{white-space:normal;padding:8px 10px;line-height:1.2}
+.mcopts button.ok{background:var(--slate);border-color:var(--slate);color:#fff}
+.mcopts button.bad{background:var(--red);border-color:var(--red);color:#fff}
+.mcopts button:disabled{cursor:default}
+.rvstars{display:flex;gap:4px}.rvstars button{font-size:30px;line-height:1;background:none;border:0;color:var(--rule);padding:2px;cursor:pointer}.rvstars button.on{color:var(--sun)}
+.rv{border-top:1px solid var(--rule);padding:10px 0}.rvs{color:var(--sun);letter-spacing:1px}
+#legal details{background:var(--card);border-radius:14px;padding:14px 18px;margin-top:12px;box-shadow:var(--shadow)}
+#legal summary{font-weight:800;cursor:pointer;font-size:17px}
+#legal p,#legal li{color:var(--mute);font-size:15px;max-width:80ch}
+</style>
+<section class="band" id="daily"><div class="wrap">
+<h2>Daily picks</h2>
+<p style="color:var(--mute);margin:8px 0 0;max-width:64ch">Five real stocks every trading day. Call up or down before the market opens, then come back after the close to see how you did. Keep your streak going.</p>
+<div class="pf" id="dpBox" style="margin-top:20px"></div>
+</div></section>
+
 <section class="band" id="predict"><div class="wrap">
-<div id="nameBox" class="pcard" hidden style="margin-bottom:24px"><h3>Pick your player name</h3><p class="sub">This is the name other players see on leaderboards, parties and the monthly contest. Don't use your full real name.</p><div class="pbtns"><label class="ptin"><input id="nameIn" maxlength="24" placeholder="Like StockStar42" aria-label="Player name"></label><button type="button" class="go" id="nameGo">Save name</button></div><p class="sub" id="nameMsg"></p></div>
+<div id="nameBox" class="pcard" hidden style="margin-bottom:24px"><h3>Pick your player name</h3><p class="sub">This is the name other players see on leaderboards, parties and the monthly contest. Don't use your full real name.</p><div class="pbtns"><label class="ptin"><input id="nameIn" maxlength="24" placeholder="Like StockStar42" aria-label="Player name"></label><button type="button" class="go" id="nameGo">Save name</button></div><label class="ck" style="display:flex;gap:8px;font-size:14px;color:var(--mute)"><input type="checkbox" id="nameAge"><span>I'm 13 or older and agree to the <a href="#legal">Terms of Use</a>.</span></label><p class="sub" id="nameMsg"></p></div>
 <div class="top">
 <div>
 <h1 id="wkTitle">This week's picks</h1>
@@ -320,6 +357,7 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 </div></section>
 
 <style>
+.linkbtn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .vstreak{margin:14px 0 0;font-size:15px;font-weight:600;opacity:.92}
 #champ .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
 .adslot{max-width:1180px;margin:0 auto;padding:16px 24px;text-align:center}
@@ -461,6 +499,14 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 <div id="hlRes" aria-live="polite"></div>
 <div class="streak"><div><b id="hlS">0</b><span>current streak</span></div><div><b id="hlB">0</b><span>best streak</span></div><div><b id="hlR">–</b><span>right overall</span></div></div>
 </div>
+<div class="game" id="mc">
+<h3>Mystery chart<small>Guess the company from its chart</small></h3>
+<div id="mcBody" style="display:grid;gap:12px"></div>
+</div>
+<div class="game" id="gp">
+<h3>Guess the price<small>Real closing prices</small></h3>
+<div id="gpBody" style="display:grid;gap:12px"></div>
+</div>
 <div class="game wi">
 <h3>What if?<small>Real closing prices</small></h3>
 <div class="row2"><label>Stock<select id="wiS"></select></label><label>Amount ($)<input id="wiA" type="number" min="1" max="1000000" step="1" value="100" inputmode="numeric"></label></div>
@@ -506,6 +552,7 @@ td.n,th.n{text-align:right}
 <p class="note" id="mode">Connecting to the shared board…</p>
 </div>
 <p class="potw" id="potw" hidden></p>
+<p class="sub" id="nameBar" hidden style="margin:10px 0 0"></p>
 <div class="scroll"><table class="stack" id="lbT">
 <thead><tr><th>Rank</th><th>Player</th><th class="n">Picks</th><th class="n">Hit rate</th><th class="n">Last week</th><th class="n">Pts per pick</th><th>Form</th></tr></thead>
 <tbody></tbody>
@@ -599,6 +646,12 @@ td.n,th.n{text-align:right}
 <p class="disc">Some links on this page may be partner links, marked "(partner link)", that pay Stockory if you open an account, at no cost to you. That never changes what we say about a broker. Stockory is not a broker or a financial adviser, and nothing here is a recommendation to buy or sell any investment.</p>
 </div></section>
 <aside class="adslot" hidden aria-label="Advertisement"><span>Advertisement</span></aside>
+
+<section class="band" id="reviews"><div class="wrap">
+<h2>Reviews</h2>
+<p style="color:var(--mute);margin:8px 0 0;max-width:64ch">Real reviews from real players. Tell us what you think and what to add next.</p>
+<div class="pf" id="rvBox" style="margin-top:20px"></div>
+</div></section>
 
 <section class="band" id="history"><div class="wrap">
 <h2>Your coach</h2>
@@ -807,12 +860,43 @@ footer .logo{color:#fff;margin-bottom:10px}
 <div class="dbox"><button type="button" class="dx" id="dX" aria-label="Close">×</button><div id="dBody"></div></div>
 </div>
 
+<section class="band" id="legal"><div class="wrap">
+<h2>Terms of Use and contest rules</h2>
+<p>Plain-English rules for using Stockory. Last updated December 22, 2026.</p>
+<details><summary>Terms of Use</summary>
+<ol>
+<li><b>What Stockory is.</b> Stockory is a free educational game that uses real stock prices. It is not a broker, bank or financial adviser, and nothing on Stockory is advice to buy or sell any investment. Practice money and points have no cash value.</li>
+<li><b>Who can play.</b> You must be 13 or older to play online, post a review, or enter a contest. If you're under 18, you need a parent or guardian's permission.</li>
+<li><b>Your player name.</b> Pick a name that isn't your full real name and isn't rude, hateful, or pretending to be someone else. We may change or remove names that break these rules.</li>
+<li><b>Fair play.</b> One person, one player. Don't use multiple players, scripts or bots, try to break or overload the site, or change anyone else's data. We may remove scores or players that break these rules.</li>
+<li><b>Reviews.</b> Reviews must be your own honest opinion. By posting one, you let Stockory show it on the site. We may remove reviews that are fake, abusive, or share personal information.</li>
+<li><b>Prices and accuracy.</b> Prices come from public market data, are checked where possible, and may be delayed or contain errors. Stockory is provided "as is," without warranties.</li>
+<li><b>Ads and partner links.</b> Stockory may show ads and partner links. Partner links are labeled and may pay Stockory if you open an account. They never change what we say.</li>
+<li><b>Limits.</b> To the fullest extent the law allows, Stockory and its owner aren't liable for losses from using the site, including any investment decisions you make elsewhere.</li>
+<li><b>Changes.</b> We may update these terms. The date at the top shows the latest version. Using Stockory after a change means you accept the new terms.</li>
+<li><b>Contact.</b> Questions or requests to delete your data<span class="legalMail"></span>.</li>
+</ol></details>
+<details><summary>Official rules: Free Monthly Championship</summary>
+<ol>
+<li><b>No purchase necessary.</b> The championship is free to enter. Paying for anything never improves your chances.</li>
+<li><b>Who can enter.</b> Players 13 or older who live in the United States. Players under 18 need a parent or guardian's permission, and a parent or guardian must accept any prize for them. Void where prohibited.</li>
+<li><b>How to enter.</b> Before the first market open of the month, build a practice portfolio of up to $100,000 on Stockory. One entry per person.</li>
+<li><b>How the winner is decided.</b> This is a game of skill. All entries buy at the same closing prices from the last trading day before the month starts. The entry with the highest value at the last market close of the month wins. If there's a tie, the earlier entry wins.</li>
+<li><b>Prizes.</b> Unless a prize is posted on the contest page before entries close, the only prize is the Champion badge and a place in the Hall of Fame. Any posted prize is described there, is non-transferable, and any taxes are the winner's responsibility.</li>
+<li><b>Winners.</b> Winners are shown on the site. If a prize needs to be delivered, we'll contact the winner through the site and may ask a parent or guardian to confirm details before delivering it.</li>
+<li><b>Disqualification.</b> Entries using multiple players, automation or tampering may be disqualified. Stockory's decisions on results are final.</li>
+<li><b>Data.</b> Results use the same closing prices shown on Stockory. If a price is later found to be wrong, we may correct it and update the results.</li>
+</ol></details>
+</div></section>
 <section class="band" id="privacy"><div class="wrap">
 <h2>Privacy policy</h2>
-<p>Last updated December 20, 2026. Stockory is a free game. Here's what it keeps and why.</p>
+<p>Last updated December 22, 2026. Stockory is a free game. Here's what it keeps and why.</p>
 <ul>
 <li><b>Your progress.</b> Picks, practice results, streaks and portfolios are saved in your own browser. If you play on the shared online board, your picks, portfolios, party and contest entries are saved with your account, and other players can see your display name and scores.</li>
 <li><b>Your email, only if you choose.</b> If you sign up for contest news, we keep your first name and email to send those emails. We never sell it. Every email lets you unsubscribe. Please don't sign up if you are under 13.</li>
+<li><b>Children.</b> Stockory's online features are for people 13 and older. If you're under 18, use Stockory with a parent or guardian's permission. If we learn that someone under 13 has given us personal information, we delete it.</li>
+<li><b>Player name and online play.</b> To play online, your browser gets an anonymous ID from Google Firebase, which stores your player name, picks, portfolios, party and contest entries, daily picks and review. Your player name, scores and reviews are visible to other players. Don't use your real full name.</li>
+<li><b>Hosting.</b> The site is hosted by Netlify, which may keep standard visit logs such as IP addresses.</li>
 <li><b>Invite codes.</b> If you join with a friend's code, that friend can see that someone they invited joined.</li>
 <li><b>Ads and partner links.</b> Stockory may show ads from Google, which can use cookies to choose ads. Some broker links may be partner links that pay Stockory if you open an account.</li>
 <li><b>Questions or deletion.</b> Ask us to delete your data anytime<span id="privMail"></span>.</li>
@@ -822,8 +906,8 @@ footer .logo{color:#fff;margin-bottom:10px}
 <div class="fgrid">
 <div><a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4f6cff"/><rect x="7" y="17" width="4" height="8" rx="1.5" fill="#fff" opacity=".7"/><rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff" opacity=".85"/><rect x="21" y="7" width="4" height="18" rx="1.5" fill="#ffc43d"/></svg>Stockory</a>
 <p>A free stock prediction game. Call the biggest US stocks, beat the bots and your friends, and learn how the market moves. It's free to play and there's nothing to buy.</p></div>
-<div><h4>Play</h4><a href="#predict">This week's picks</a><a href="#practice">Practice</a><a href="#arcade">Quick games</a><a href="#champ">Monthly championship</a><a href="#parties">Friend parties</a><a href="#moments">Market moments</a><a href="#leaderboard">Leaderboard</a><a href="#history">Your picks</a></div>
-<div><h4>Learn</h4><a href="#learn">Market basics</a><a href="#bots">Meet the bots</a><a href="#invest">Ready to invest</a><a href="#privacy">Privacy policy</a><a data-support href="#about-support">Support Stockory</a><a href="#scoring">How scoring works</a><a href="#about">About Stockory</a></div>
+<div><h4>Play</h4><a href="#predict">This week's picks</a><a href="#practice">Practice</a><a href="#arcade">Quick games</a><a href="#daily">Daily picks</a><a href="#champ">Monthly championship</a><a href="#parties">Friend parties</a><a href="#moments">Market moments</a><a href="#leaderboard">Leaderboard</a><a href="#history">Your picks</a></div>
+<div><h4>Learn</h4><a href="#learn">Market basics</a><a href="#bots">Meet the bots</a><a href="#invest">Ready to invest</a><a href="#reviews">Reviews</a><a href="#legal">Terms of Use</a><a href="#legal">Contest rules</a><a href="#privacy">Privacy policy</a><a data-support href="#about-support">Support Stockory</a><a href="#scoring">How scoring works</a><a href="#about">About Stockory</a></div>
 <div><h4>About the data</h4><p>End-of-day closing prices, added after each trading day and checked against a second source. Not live quotes, and they may occasionally contain errors.</p></div>
 </div>
 <div class="fine">
@@ -1017,7 +1101,7 @@ function players(){
   for(const id of humans){const wk=id==='me'?localWeeks:(all[id]?.weeks||{});let picks=0,hits=0,pts=0,last=0;const per=[];
     for(const w of W){let wp=0;const p=wk[w]||{};for(const t in p){const a=R(t,w);if(!PX[t]||a==null)continue;const r=score(p[t],a);picks++;hits+=r.hit;pts+=r.pts;wp+=r.pts}per.push(wp);if(w===lastWk)last=wp}
     const me=id==='me'||id===uid;
-    out.push({id,name:me?'You':(names[id]||'Player'),kind:me?'me':'player',picks,hits,pts,last,per})}
+    out.push({id,name:me?myName():(names[id]||'Player'),kind:me?'me':'player',picks,hits,pts,last,per})}
   return out.sort((a,b)=>(b.picks?b.pts/b.picks:-1)-(a.picks?a.pts/a.picks:-1));
 }
 let lbRows=[];
@@ -1378,7 +1462,7 @@ function botPorts(){const d=botStart();if(!d)return[];const pool=STOCKS.map(s=>s
 function pRows(){const out=botPorts();
   let ids=shared?Object.keys(all).filter(id=>all[id]?.port):[];
   if(solo)ids=ids.filter(id=>id!==uid);
-  for(const id of ids)out.push({id,name:id===uid?'You':(names[id]||'Player'),kind:id===uid?'me':'player',port:all[id].port});
+  for(const id of ids)out.push({id,name:id===uid?myName():(names[id]||'Player'),kind:id===uid?'me':'player',port:all[id].port});
   const mine=myPort();if(mine&&!out.some(o=>o.kind==='me'))out.push({id:'me',name:'You',kind:'me',port:mine});
   return out.map(o=>({...o,st:pStats(o.port)})).filter(o=>o.st)}
 
@@ -1456,7 +1540,7 @@ $('pfMine').addEventListener('click',async e=>{const b=e.target.closest('[data-p
 
 /* ===== Friend parties ===== */
 function myDoc(over){const cur=(uid&&all[uid])||{},d={weeks:cur.weeks||{},t:Date.now()};
-  for(const k of ['port','parties','pp','champ','ref'])if(cur[k])d[k]=cur[k];
+  for(const k of ['port','parties','pp','champ','ref','dp','review'])if(cur[k])d[k]=cur[k];
   Object.assign(d,over||{});for(const k of Object.keys(d))if(d[k]==null)delete d[k];return d}
 let ptMsg='',ptOpen=null,ptDraft={};
 const ptCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)s+=A[x%A.length];return s};
@@ -1486,7 +1570,7 @@ function renderParties(){const el=$('ptBox');if(!el)return;
   if(need.length&&user)user.profiles([...new Set(need)]).then(r=>{need.forEach(id=>names[id]=r?.[id]?.name||'Player');renderParties()}).catch(()=>{})}
 
 function ptCard(p){const st=ptState(p),mem=ptMembers(p.code),me=all[uid]?.pp?.[p.code]?.cost||{},buy=ptBuyDay(p.w);
-  const rows=mem.map(id=>{const c=all[id]?.pp?.[p.code]?.cost||{},inv=Object.values(c).reduce((a,b)=>a+(+b||0),0);return{id,name:id===uid?'You':(names[id]||'Player'),inv,v:st==='open'?null:ptValue(c,p,st),c}});
+  const rows=mem.map(id=>{const c=all[id]?.pp?.[p.code]?.cost||{},inv=Object.values(c).reduce((a,b)=>a+(+b||0),0);return{id,name:id===uid?myName():(names[id]||'Player'),inv,v:st==='open'?null:ptValue(c,p,st),c}});
   if(st!=='open')rows.sort((a,b)=>b.v-a.v);
   const status=st==='open'?`Build your portfolio before ${localTime(lockAt(p.w))}. Buy prices are the ${prettyDate(buy)} closes.`:st==='live'?`Live now. Ends at Friday's close (${prettyDate(fri(p.w))}). Values use the ${prettyDate(pLast())} closes.`:`Final. The week of ${wkLabel(p.w)} is over.`;
   const open=ptOpen===p.code&&st==='open';
@@ -1570,7 +1654,7 @@ function renderChamp(){const el=$('chBox');if(!el)return;
   chCash()}
 
 function chCard(c,prize){const st=chState(c),ids=chEntries(c.key),me=all[uid]?.champ?.[c.key]?.cost||{},priced=chPriced(c);
-  let rows=ids.map(id=>({id,name:id===uid?'You':(names[id]||'Player'),v:priced&&st!=='open'?chValue(all[id].champ[c.key].cost,c,st):null}));
+  let rows=ids.map(id=>({id,name:id===uid?myName():(names[id]||'Player'),v:priced&&st!=='open'?chValue(all[id].champ[c.key].cost,c,st):null}));
   if(rows.some(r=>r.v!=null))rows.sort((a,b)=>b.v-a.v);
   const spy=priced&&st!=='open'?(()=>{const a=closeOn('SPY',c.buy),b=closeOn('SPY',st==='final'?c.lastDay:pLast());return a&&b?pct(b[1],a[1]):null})():null;
   const status=st==='open'?`Free to enter. Build your $100,000 portfolio before ${new Date(c.lock).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. Everyone buys at the ${prettyDate(c.buy)} closing prices${priced?'':', which are set after that day\'s close'}. Most money at the end of the month wins.`:st==='live'?`Under way. Ends at the ${prettyDate(c.lastDay)} close. Standings use the ${prettyDate(pLast())} closes.`:`Final results for ${c.label}.`;
@@ -1586,7 +1670,7 @@ function chCard(c,prize){const st=chState(c),ids=chEntries(c.key),me=all[uid]?.c
 function hallOfFame(){const keys=new Set();for(const id in all)for(const k in (all[id]?.champ||{}))keys.add(k);
   const past=[...keys].filter(k=>chState(chInfo(k))==='final').sort().reverse();
   const rows=past.map(k=>{const c=chInfo(k),ids=chEntries(k);if(!ids.length||!chPriced(c))return'';const best=ids.map(id=>({id,v:chValue(all[id].champ[k].cost,c,'final')})).sort((a,b)=>b.v-a.v)[0];
-    return `<tr><td>${c.label}</td><td><b>${esc(best.id===uid?'You':(names[best.id]||'Player'))}</b>${bdg(best.id)}</td><td class="${cls(best.v-PSTART)}">${sg2(pct(best.v,PSTART))}%</td></tr>`}).join('');
+    return `<tr><td>${c.label}</td><td><b>${esc(best.id===uid?myName():(names[best.id]||'Player'))}</b>${bdg(best.id)}</td><td class="${cls(best.v-PSTART)}">${sg2(pct(best.v,PSTART))}%</td></tr>`}).join('');
   return `<div class="pcard" style="margin-top:20px"><h3>Hall of Fame</h3>${rows?`<table class="ptab"><thead><tr><th>Month</th><th>Champion</th><th>Gain</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="sub" style="margin:0">The first champion will be crowned at the end of the first full month. Could it be you?</p>'}</div>`}
 
 function chCash(){const e=$('chCash');if(!e)return;const inv=Object.values(chDraft).reduce((a,b)=>a+(+b||0),0),left=PSTART-inv;
@@ -1614,7 +1698,7 @@ function renderInvite(){const el=$('invBox');if(!el)return;if(document.activeEle
 <div class="pbtns"><button type="button" class="go" data-inv="copy">Copy my invite</button><button type="button" data-share>Share Stockory</button></div>
 ${all[uid]?.ref?'':`<div class="pbtns"><label class="ptin"><input id="invIn" maxlength="6" placeholder="Got a friend's code?" aria-label="Friend's invite code" style="text-transform:uppercase;letter-spacing:.12em"></label><button type="button" data-inv="use">Use code</button></div>`}
 <p class="sub" id="invMsg" role="status">${invMsg}</p>
-${top.length?`<b>Top recruiters</b><table class="ptab"><tbody>${top.map((x,i)=>`<tr class="${x.id===uid?'me':''}"><td>${i+1}. <b>${esc(x.id===uid?'You':(names[x.id]||'Player'))}</b>${bdg(x.id)}</td><td>${x.n} friend${x.n===1?'':'s'}</td></tr>`).join('')}</tbody></table>`:''}`;
+${top.length?`<b>Top recruiters</b><table class="ptab"><tbody>${top.map((x,i)=>`<tr class="${x.id===uid?'me':''}"><td>${i+1}. <b>${esc(x.id===uid?myName():(names[x.id]||'Player'))}</b>${bdg(x.id)}</td><td>${x.n} friend${x.n===1?'':'s'}</td></tr>`).join('')}</tbody></table>`:''}`;
   invLink=link}
 let invMsg='',invLink='';
 $('invBox').addEventListener('click',async e=>{const b=e.target.closest('[data-inv]');if(!b)return;
@@ -1663,12 +1747,118 @@ $('suForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.tar
   msg.textContent='Signing you up…';
   try{const r=await fetch(CFG.signupUrl,{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)});msg.textContent=r.ok?'You\'re on the list! Watch your inbox for contest news.':'Something went wrong. Please try again later.';if(r.ok)f.reset()}catch(err){msg.textContent='Something went wrong. Please try again later.'}});
 
+const myName=()=>uid&&names[uid]?names[uid]+' (you)':'You';
 let nameChecked=false;
-async function checkName(){if(nameChecked||!window.claude?.stockory||!ptLive()||!user?.setName)return;nameChecked=true;try{const r=await user.profiles([uid]);if(r?.[uid]?.name)names[uid]=r[uid].name;else $('nameBox').hidden=false}catch(e){}}
-$('nameGo').onclick=async()=>{const n=($('nameIn').value||'').trim().replace(/[<>]/g,'').slice(0,24);if(n.length<2){$('nameMsg').textContent='Use at least 2 letters.';return}try{await user.setName(n);names[uid]=n;$('nameBox').hidden=true;renderRest()}catch(e){$('nameMsg').textContent='Could not save just now. Please try again.'}};
-function renderGrow(){checkName();try{renderChamp()}catch(e){console.error(e)}try{renderInvite()}catch(e){console.error(e)}renderPOTW()}
+async function checkName(){if(nameChecked||!window.claude?.stockory||!ptLive()||!user?.setName)return;nameChecked=true;try{const r=await user.profiles([uid]);if(r?.[uid]?.name){names[uid]=r[uid].name;renderRest()}else $('nameBox').hidden=false}catch(e){nameChecked=false}}
+document.addEventListener('click',e=>{if(e.target.id==='nameEdit'){$('nameIn').value=names[uid]||'';$('nameBox').hidden=false;$('nameBox').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('nameGo').onclick=async()=>{const n=($('nameIn').value||'').trim().replace(/[<>]/g,'').slice(0,24);if(n.length<2){$('nameMsg').textContent='Use at least 2 letters.';return}
+  if(!$('nameAge').checked){$('nameMsg').textContent='Please confirm you\'re 13 or older and agree to the Terms of Use.';return}
+  $('nameMsg').textContent='Saving…';$('nameGo').disabled=true;
+  const slow=setTimeout(()=>{$('nameMsg').textContent='Still saving… If this doesn\'t finish, check your internet connection or turn off any ad blocker for this site, then reload.'},8000);
+  try{await user.setName(n);clearTimeout(slow);names[uid]=n;$('nameBox').hidden=true;renderRest()}catch(e){clearTimeout(slow);$('nameMsg').textContent='Could not save your name ('+(e&&e.code||'error')+'). Please try again.'}finally{$('nameGo').disabled=false}};
+function renderGrow(){checkName();if(typeof renderFeat5==='function')renderFeat5();const nb=$('nameBar');if(nb){const on=!!(window.claude?.stockory&&ptLive()&&names[uid]);nb.hidden=!on;if(on)nb.innerHTML=`Your player name: <b>${esc(names[uid])}</b> · <button type="button" class="linkbtn" id="nameEdit">Change it</button>`}try{renderChamp()}catch(e){console.error(e)}try{renderInvite()}catch(e){console.error(e)}renderPOTW()}
 
+document.querySelectorAll('.legalMail').forEach(x=>{if(CFG.contactEmail)x.innerHTML=' by emailing <a href="mailto:'+esc(CFG.contactEmail)+'">'+esc(CFG.contactEmail)+'</a>'});
 const pm=$('privMail');if(pm&&CFG.contactEmail)pm.innerHTML=' by emailing <a href="mailto:'+esc(CFG.contactEmail)+'">'+esc(CFG.contactEmail)+'</a>';
+
+/* ===== Daily picks ===== */
+const HOL=new Set(['2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);
+const isTD=s=>{const g=new Date(s+'T12:00:00Z').getUTCDay();return g>0&&g<6&&!HOL.has(s)};
+const stepTD=(s,dir)=>{let d=new Date(s+'T12:00:00Z');do{d=new Date(+d+dir*DAY)}while(!isTD(d.toISOString().slice(0,10)));return d.toISOString().slice(0,10)};
+const nyDay=()=>new Date(Date.now()-5*36e5).toISOString().slice(0,10);
+function dpOpenDay(){const t=nyDay();return isTD(t)&&Date.now()<Date.parse(t+'T14:30:00Z')?t:stepTD(t,1)}
+function dpStocks(D){const r=rng('dp'+D);return STOCKS.map(s=>[s,r()]).sort((a,b)=>a[1]-b[1]).slice(0,5).map(x=>x[0])}
+let DPL={};try{DPL=JSON.parse(localStorage.getItem('bw.dp')||'{}')||{}}catch(e){}
+function myDP(){const sv=ptLive()&&all[uid]?.dp||{};return{...DPL,...sv}}
+function dpMove(t,D){const a=dS(t);const i=a.findIndex(x=>x[0]===D);if(i<1)return null;return pct(a[i][1],a[i-1][1])}
+function dpDays(n){return dS('SPY').map(x=>x[0]).slice(-n)}
+function dpBot(b,t,D){const a=dS(t);const i=a.findIndex(x=>x[0]===D);if(i<6)return 0;const prev=a[i-1][1]-a[i-2][1];
+  if(b.id==='bot-trend')return prev>=0?1:-1;if(b.id==='bot-snap')return prev>=0?-1:1;
+  if(b.id==='bot-anchor'){const avg=a.slice(i-6,i-1).reduce((x,y)=>x+y[1],0)/5;return a[i-1][1]<avg?1:-1}
+  return rng(b.id+t+D)()<.5?1:-1}
+function dpScore(picks,D){let c=0,n=0;for(const t in picks){const m=dpMove(t,D);if(m==null)continue;n++;if(Math.sign(m)===picks[t]||(m===0))c++}return{c,n}}
+let dpSaveT=null,dpMsg='';
+function dpSave(){try{localStorage.setItem('bw.dp',JSON.stringify(DPL))}catch(e){}
+  if(!ptLive())return;clearTimeout(dpSaveT);dpSaveT=setTimeout(async()=>{const keep=Object.keys(DPL).sort().slice(-40);const dp={};keep.forEach(k=>dp[k]=DPL[k]);
+    try{await ptSave({dp});dpMsg='Saved'}catch(e){dpMsg='Saved in this browser only'}const m=$('dpSaved');if(m)m.textContent=dpMsg},700)}
+function dpStreak(){const P=myDP(),days=dpDays(60);let s=0;const open=dpOpenDay();if(P[open]&&Object.keys(P[open]).length)s++;
+  for(let i=days.length-1;i>=0;i--){const p=P[days[i]];if(p&&Object.keys(p).length)s++;else break}return s}
+function renderDaily(){const el=$('dpBox');if(!el)return;if(!pOK()){el.innerHTML='<p class="sub">Prices are loading…</p>';return}
+  const D=dpOpenDay(),list=dpStocks(D),P=myDP(),mine=P[D]||{},L=pLast(),lastList=dpStocks(L),lp=P[L]||{};
+  const lock=Date.parse(D+'T14:30:00Z');
+  const rows=list.map(s=>{const c=closeOn(s.t,L),v=mine[s.t]||0;return `<div class="dprow"><div><b>${s.t}</b> <span class="sub">${esc(s.n)}</span><br><span class="sub" style="font-size:13px">Last close $${c?c[1].toFixed(2):'–'}</span></div><div class="dpbtn"><button type="button" data-dp="${s.t}:1" class="${v===1?'on up':''}" aria-pressed="${v===1}">▲ Up</button><button type="button" data-dp="${s.t}:-1" class="${v===-1?'on dn':''}" aria-pressed="${v===-1}">▼ Down</button></div></div>`}).join('');
+  const done=Object.keys(mine).length,st=dpStreak();
+  const res=lastList.map(s=>{const m=dpMove(s.t,L),call=lp[s.t];const ok=call&&m!=null?(Math.sign(m)===call||m===0):null;
+    return `<tr><td><b>${s.t}</b></td><td class="${cls(m||0)}">${m==null?'–':sg2(m)+'%'}</td><td>${call?(call>0?'▲ Up':'▼ Down'):'<span class="sub">no call</span>'}</td><td>${ok==null?'':ok?'✓':'✗'}</td></tr>`}).join('');
+  const sc=dpScore(lp,L);
+  const days=dpDays(10),people=[];
+  for(const b of BOTS){let c=0,n=0;for(const d of days){for(const s of dpStocks(d)){const m=dpMove(s.t,d);if(m==null)continue;n++;if(Math.sign(m)===dpBot(b,s.t,d)||m===0)c++}}people.push({id:b.id,name:b.n,kind:'bot',c,n})}
+  const ids=ptLive()?Object.keys(all).filter(id=>all[id]?.dp):[];if(!ids.includes(uid||'me'))ids.push(uid||'me');
+  for(const id of ids){const p=id===uid||id==='me'?P:(all[id].dp||{});let c=0,n=0;for(const d of days){const r=dpScore(p[d]||{},d);c+=r.c;n+=r.n}if(n||id===uid||id==='me')people.push({id,name:id===uid||id==='me'?myName():(names[id]||'Player'),kind:id===uid||id==='me'?'me':'player',c,n})}
+  people.sort((a,b)=>b.c-a.c||(b.n?b.c/b.n:0)-(a.n?a.c/a.n:0));
+  el.innerHTML=`<div class="pcard"><h3>Picks for ${prettyDate(D)}</h3><p class="sub">Will each stock close higher or lower than the day before? Picks lock at the market open, ${new Date(lock).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})} your time. Check back after the close.</p>
+<div class="dplist">${rows}</div><p class="sub" style="margin:0"><b>${done}/5</b> called · 🔥 ${st}-day streak <span id="dpSaved" style="margin-left:6px">${dpMsg}</span></p></div>
+<div class="pcard"><h3>Results for ${prettyDate(L)}</h3>${Object.keys(lp).length?`<div class="vsb ${sc.c>=3?'up':'dn'}">You got ${sc.c} of ${sc.n} right${sc.c===5?'. Perfect day!':sc.c>=3?'. Nice!':'. Tomorrow\'s a new day.'}</div>`:`<p class="sub" style="margin:0">You didn't make picks for this day. Here's how its five stocks moved:</p>`}
+<table class="ptab"><thead><tr><th>Stock</th><th>Move</th><th>Your call</th><th></th></tr></thead><tbody>${res}</tbody></table>
+<b>Daily leaderboard</b><p class="sub" style="margin:0">Correct calls over the last 10 trading days.</p>
+<table class="ptab"><tbody>${people.slice(0,10).map((p,i)=>`<tr class="${p.kind==='me'?'me':''}"><td>${i+1}. <b>${esc(p.name)}</b>${p.kind==='bot'?' <span class="sub" style="font-size:12px">bot</span>':bdg(p.id)}</td><td>${p.c} / ${p.n}</td></tr>`).join('')}</tbody></table></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;const [t,v]=b.dataset.dp.split(':'),D=dpOpenDay();
+  if(Date.now()>=Date.parse(D+'T14:30:00Z')){renderDaily();return}
+  DPL={...myDP()};DPL[D]={...(DPL[D]||{})};if(DPL[D][t]===+v)delete DPL[D][t];else DPL[D][t]=+v;dpMsg='';dpSave();renderDaily()});
+
+/* ===== Mystery chart ===== */
+let MC={s:0,b:0,cur:null};try{Object.assign(MC,JSON.parse(localStorage.getItem('bw.mc')||'{}'),{cur:null})}catch(e){}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mcNew(){const pool=STOCKS.filter(s=>dS(s.t).length>35);if(pool.length<4)return;const s=pool[Math.floor(Math.random()*pool.length)],a=dS(s.t),st=Math.floor(Math.random()*(a.length-30));
+  MC.cur={t:s.t,seg:a.slice(st,st+30),opts:shuf([s,...shuf(pool.filter(x=>x.t!==s.t)).slice(0,3)]),done:null};renderMC()}
+function renderMC(){const el=$('mcBody');if(!el||!pOK())return;if(!MC.cur)return mcNew();const c=MC.cur,v=c.seg.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),W=300,H=110;
+  const pts=v.map((y,i)=>(i*W/(v.length-1)).toFixed(1)+','+(H-6-(y-lo)/((hi-lo)||1)*(H-12)).toFixed(1)).join(' '),ch=pct(v[v.length-1],v[0]);
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:110px;display:block" role="img" aria-label="A mystery stock's price over 30 trading days"><polyline points="${pts}" fill="none" stroke="${ch>=0?'var(--slate)':'var(--red)'}" stroke-width="3" stroke-linejoin="round"/></svg>
+<p style="margin:0;font-size:15px">30 trading days, ${sg2(ch)}% overall. Which company is it?</p>
+<div class="mcopts">${c.opts.map(o=>`<button type="button" data-mc="${o.t}" class="${c.done?(o.t===c.t?'ok':o.t===c.done?'bad':''):''}" ${c.done?'disabled':''}>${esc(o.n)}</button>`).join('')}</div>
+${c.done?`<div class="vsb ${c.done===c.t?'up':'dn'}">${c.done===c.t?'Correct!':'Not quite.'} It was <b>${esc(findS(c.t).n)} (${c.t})</b>, from ${prettyDate(c.seg[0][0])} to ${prettyDate(c.seg[c.seg.length-1][0])}. <button type="button" class="linkbtn" data-mc-next>Next chart</button></div>`:''}
+<div class="streak"><div><b>${MC.s}</b><span>current streak</span></div><div><b>${MC.b}</b><span>best streak</span></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(b&&MC.cur&&!MC.cur.done){MC.cur.done=b.dataset.mc;if(b.dataset.mc===MC.cur.t){MC.s++;MC.b=Math.max(MC.b,MC.s)}else MC.s=0;try{localStorage.setItem('bw.mc',JSON.stringify({s:MC.s,b:MC.b}))}catch(err){}renderMC();return}
+  if(e.target.closest('[data-mc-next]'))mcNew()});
+
+/* ===== Guess the price ===== */
+let GP={s:0,b:0,cur:null};try{Object.assign(GP,JSON.parse(localStorage.getItem('bw.gp')||'{}'),{cur:null})}catch(e){}
+function gpNew(){const pool=STOCKS.filter(s=>dS(s.t).length>5);if(!pool.length)return;const s=pool[Math.floor(Math.random()*pool.length)],a=dS(s.t),row=a[a.length-1-Math.floor(Math.random()*Math.min(20,a.length))],p=row[1];
+  const f=shuf([0.5,0.65,0.8,1.25,1.5,1.9]).slice(0,3),opts=shuf([p,...f.map(x=>Math.round(p*x*100)/100)]);GP.cur={s,d:row[0],p,opts,done:null};renderGP()}
+function renderGP(){const el=$('gpBody');if(!el||!pOK())return;if(!GP.cur)return gpNew();const c=GP.cur;
+  el.innerHTML=`<p style="margin:0;font-size:16px">What did one share of <b>${esc(c.s.n)}</b> (${c.s.t}) close at on ${prettyDate(c.d)}?</p>
+<div class="mcopts">${c.opts.map(o=>`<button type="button" data-gp="${o}" class="${c.done!=null?(o===c.p?'ok':o===c.done?'bad':''):''}" ${c.done!=null?'disabled':''}>$${o.toFixed(2)}</button>`).join('')}</div>
+${c.done!=null?`<div class="vsb ${c.done===c.p?'up':'dn'}">${c.done===c.p?'Correct!':'Not quite.'} It closed at <b>$${c.p.toFixed(2)}</b>. A share's price alone doesn't tell you how big a company is: that depends on how many shares exist. <button type="button" class="linkbtn" data-gp-next>Next question</button></div>`:''}
+<div class="streak"><div><b>${GP.s}</b><span>current streak</span></div><div><b>${GP.b}</b><span>best streak</span></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b&&GP.cur&&GP.cur.done==null){const v=+b.dataset.gp;GP.cur.done=v;if(v===GP.cur.p){GP.s++;GP.b=Math.max(GP.b,GP.s)}else GP.s=0;try{localStorage.setItem('bw.gp',JSON.stringify({s:GP.s,b:GP.b}))}catch(err){}renderGP();return}
+  if(e.target.closest('[data-gp-next]'))gpNew()});
+
+/* ===== Reviews ===== */
+const BADW=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|asshole\w*|dick\w*|pussy\w*|slut\w*|whore\w*|bastard\w*)\b/gi;
+const clean=t=>String(t||'').replace(BADW,m=>m[0]+'*'.repeat(m.length-1)).slice(0,280);
+let rvStars=0,rvMsg='';
+function renderReviews(){const el=$('rvBox');if(!el)return;if(document.activeElement&&el.contains(document.activeElement)&&document.activeElement.tagName==='TEXTAREA')return;
+  const list=ptLive()?Object.keys(all).filter(id=>all[id]?.review?.r).map(id=>({id,...all[id].review})).sort((a,b)=>b.t-a.t):[];
+  const avg=list.length?list.reduce((a,b)=>a+b.r,0)/list.length:0,mine=ptLive()?all[uid]?.review:null;if(mine&&!rvStars)rvStars=mine.r;
+  const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  const form=ptLive()?`<div class="rvstars" role="radiogroup" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" data-rv="${n}" role="radio" aria-checked="${rvStars===n}" aria-label="${n} star${n>1?'s':''}" class="${n<=rvStars?'on':''}">★</button>`).join('')}</div>
+<label class="ptin" style="border-radius:14px;padding:8px 12px"><textarea id="rvText" maxlength="280" rows="3" placeholder="What do you like? What should we add?" aria-label="Your review" style="width:100%;border:0;background:none;color:var(--ink);font:inherit;resize:vertical;outline:none">${esc(mine?.x||'')}</textarea></label>
+<div class="pbtns"><button type="button" class="go" id="rvGo">${mine?'Update my review':'Post review'}</button><span class="sub">${rvMsg}</span></div>
+<p class="sub" style="margin:0;font-size:13px">Reviews show your player name. Be kind, and keep personal details out.</p>`:`<p class="sub">Reviews open on the online version of Stockory.</p>`;
+  el.innerHTML=`<div class="pcard"><h3>Rate Stockory</h3>${form}</div>
+<div class="pcard"><h3>What players say</h3>${list.length?`<div class="pbig"><div><b>${avg.toFixed(1)} ★</b><span>${list.length} review${list.length===1?'':'s'}</span></div></div>${list.slice(0,20).map(r=>`<div class="rv"><div><span class="rvs" aria-label="${r.r} of 5 stars">${stars(r.r)}</span> <b>${esc(r.id===uid?myName():(names[r.id]||'Player'))}</b> <span class="sub" style="font-size:12px">${new Date(r.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>${r.x?`<p style="margin:4px 0 0">${esc(clean(r.x))}</p>`:''}</div>`).join('')}`:'<p class="sub" style="margin:0">No reviews yet. Be the first!</p>'}</div>`}
+document.addEventListener('click',async e=>{const s=e.target.closest('[data-rv]');if(s){rvStars=+s.dataset.rv;const keep=$('rvText')?.value;renderReviews();if(keep!=null)$('rvText').value=keep;return}
+  if(e.target.id==='rvGo'){if(!rvStars){rvMsg='Pick 1 to 5 stars first.';renderReviews();return}const x=clean(($('rvText').value||'').trim());
+    try{await ptSave({review:{r:rvStars,x,t:Date.now()}});rvMsg='Thanks for your review!'}catch(err){rvMsg='Could not save just now. Please try again.'}renderReviews()}});
+
+/* ===== Install on phone ===== */
+let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-install]'))return;const m=$('instMsg');
+  if(instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(err){}instEvt=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(m)m.textContent=ios?'On iPhone: tap the Share button in Safari, then "Add to Home Screen".':'Open this site in Chrome or Safari on your phone, then use the browser menu and choose "Add to Home Screen" or "Install app".'});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+function renderFeat5(){try{renderDaily()}catch(e){console.error(e)}try{if(!MC.cur)mcNew();else renderMC()}catch(e){console.error(e)}try{if(!GP.cur)gpNew();else renderGP()}catch(e){console.error(e)}try{renderReviews()}catch(e){console.error(e)}}
 
 const h=window.claude?.hot;
 if(h?.ready)h.ready(start);else start(h?.data??{});
