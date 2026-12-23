@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stockory">
 <title>Stockory stock picks</title>
-<meta name="claude:search" content="Stockory, a free stock prediction game: call whether the biggest US stocks will rise or fall each week, then get scored on real closing prices after Friday. Beginner mode has 12 well-known stocks; Pro mode adds up to 36 with sector filters, sorting and deeper stats. Includes a daily challenge everyone shares, a personal coach that analyzes your picks, a daily market recap, sector bars, Higher or Lower, head-to-head charts, a what-if calculator, market moments quizzes, trophies, a glossary, tap-to-open price charts, a heatmap of last week, a practice mode that replays past weeks, four bots to beat, a leaderboard, short lessons and an About page. Bright blue hero with a ticker tape and white cards.">
+<meta name="claude:search" content="Stockory, a free stock prediction game: call whether the biggest US stocks will rise or fall each week, then get scored on real closing prices after Friday. The weekly board has some of the biggest US stocks, and the $100,000 portfolio can use any S&P 500 stock. Includes a daily challenge everyone shares, a personal coach that analyzes your picks, a daily market recap, sector bars, Higher or Lower, head-to-head charts, a what-if calculator, market moments quizzes, trophies, a glossary, tap-to-open price charts, a heatmap of last week, a practice mode that replays past weeks, four bots to beat, a leaderboard, short lessons and an About page. Bright blue hero with a ticker tape and white cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -88,7 +88,7 @@ nav a:hover{color:var(--brand)}
 <header><div class="wrap">
 <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--brand)"/><rect x="7" y="17" width="4" height="8" rx="1.5" fill="#fff" opacity=".7"/><rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff" opacity=".85"/><rect x="21" y="7" width="4" height="18" rx="1.5" fill="var(--sun)"/></svg>Stockory</a>
 <nav class="scroll">
-<a href="#predict">Predict</a><a href="#daily">Daily</a><a href="#portfolio">Portfolio</a><a href="#parties">Parties</a><a href="#champ">Contest</a><a href="#arcade">Games</a><a href="#leaderboard">Leaderboard</a><a href="#learn">Learn</a><a href="#invest">Invest</a><a href="#reviews">Reviews</a><a href="#about">About</a>
+<a href="#today">Today</a><a href="#predict">Predict</a><a href="#daily">Daily</a><a href="#portfolio">Portfolio</a><a href="#parties">Parties</a><a href="#champ">Contest</a><a href="#arcade">Games</a><a href="#leaderboard">Leaderboard</a><a href="#learn">Learn</a><a href="#sp500">S&amp;P 500</a><a href="#invest">Invest</a><a href="#reviews">Reviews</a><a href="#about">About</a>
 </nav>
 <div class="mode" role="group" aria-label="Game mode"><button type="button" id="mBeg" aria-pressed="true">Beginner</button><button type="button" id="mPro" aria-pressed="false">Pro</button></div>
 </div></header>
@@ -210,7 +210,7 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 <style>
 .kick{display:inline-block;margin:0 0 10px;padding:6px 12px;border-radius:999px;background:rgb(255 196 61/.18);color:var(--sun);font-weight:800;font-size:14px;letter-spacing:.02em}
 .inst{margin-top:10px;font-size:15px}.inst .linkbtn{color:inherit}
-#daily .pf,#reviews .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
+#today .pf,#daily .pf,#reviews .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
 .dplist{display:grid;gap:8px}
 .dprow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
 .dpbtn{display:flex;gap:6px;flex:none}
@@ -224,10 +224,23 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 .mcopts button:disabled{cursor:default}
 .rvstars{display:flex;gap:4px}.rvstars button{font-size:30px;line-height:1;background:none;border:0;color:var(--rule);padding:2px;cursor:pointer}.rvstars button.on{color:var(--sun)}
 .rv{border-top:1px solid var(--rule);padding:10px 0}.rvs{color:var(--sun);letter-spacing:1px}
+.spfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:20px}
+#sp500 .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
+.pickme{display:grid;gap:8px;background:var(--panel);border-radius:14px;padding:12px 14px}
+.why{background:var(--panel);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.why ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px}
+.chk li.up::marker{color:var(--slate)}.chk li.dn::marker{color:var(--red)}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:10px}.news li{font-size:15px;line-height:1.35}.news a{color:var(--ink);font-weight:600;text-decoration:none}.news a:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:11px;font-weight:800;background:var(--sun);color:#1b1a10;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}.chips2 span{background:var(--panel);border-radius:999px;padding:4px 10px;font-size:13px}
 #legal details{background:var(--card);border-radius:14px;padding:14px 18px;margin-top:12px;box-shadow:var(--shadow)}
 #legal summary{font-weight:800;cursor:pointer;font-size:17px}
 #legal p,#legal li{color:var(--mute);font-size:15px;max-width:80ch}
 </style>
+<section class="band" id="today"><div class="wrap">
+<h2>Today</h2>
+<div class="pf" id="todayBox" style="margin-top:16px"></div>
+</div></section>
+
 <section class="band" id="daily"><div class="wrap">
 <h2>Daily picks</h2>
 <p style="color:var(--mute);margin:8px 0 0;max-width:64ch">Five real stocks every trading day. Call up or down before the market opens, then come back after the close to see how you did. Keep your streak going.</p>
@@ -247,10 +260,10 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 </div>
 <div class="clock"><b id="cd">–</b><span id="cdSub">until picks lock</span></div>
 </div>
-<div id="welcome" class="welcome" hidden><div><b>New here? Welcome!</b> Start in Beginner mode: tap a chart to look, call Up or Down, then save your picks. Want a warm-up first? Try a <a href="#arcade">quick game</a> or a <a href="#practice">practice week</a>.</div><button type="button" id="wClose" aria-label="Close welcome message">Got it</button></div>
+<div id="welcome" class="welcome" hidden><div><b>New here? Welcome!</b> Tap a chart to look, call Up or Down, then save your picks. Want a warm-up first? Try a <a href="#arcade">quick game</a> or a <a href="#practice">practice week</a>.</div><button type="button" id="wClose" aria-label="Close welcome message">Got it</button></div>
 
 <div class="tools pro">
-<div><b>Pro mode</b> · <span id="proCount">–</span> stocks</div>
+<div><b>Top US stocks</b> · <span id="proCount">–</span> stocks</div>
 <div class="chips" id="secs" role="group" aria-label="Filter by sector"></div>
 <label class="sort">Sort <select id="sortBy"><option value="size">Biggest companies first</option><option value="move">Biggest movers last week</option><option value="vol">Most volatile</option><option value="az">A to Z</option><option value="mine">My picks first</option></select></label>
 </div>
@@ -358,6 +371,7 @@ body:not(.beg) .pk input{padding:0 20px 0 4px}
 
 <style>
 .linkbtn{background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.mode,.tools.beg{display:none!important}
 .vstreak{margin:14px 0 0;font-size:15px;font-weight:600;opacity:.92}
 #champ .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:24px;align-items:start}
 .adslot{max-width:1180px;margin:0 auto;padding:16px 24px;text-align:center}
@@ -628,6 +642,29 @@ td.n,th.n{text-align:right}
 .empty{background:var(--panel);padding:28px;border-radius:8px;margin-top:20px;max-width:640px}
 .empty b{font:600 22px Archivo,Inter,system-ui,sans-serif;display:block;margin-bottom:4px}
 </style>
+<section class="band" id="sp500"><div class="wrap">
+<h2>Meet the S&amp;P 500</h2>
+<p style="color:var(--mute);margin:8px 0 0;max-width:68ch">The S&amp;P 500 is the scoreboard for the US stock market. When people say "the market was up today," they usually mean this. It's the number every stock picker on Stockory is trying to beat.</p>
+<div class="spfacts">
+<div class="pcard"><h3>What it is</h3><p class="sub" style="margin:0">One number that tracks about 500 of the biggest US companies, from Apple and Nvidia to Coca-Cola and Walmart. Together they make up roughly 80% of the value of all US public companies.</p></div>
+<div class="pcard"><h3>Bigger companies count more</h3><p class="sub" style="margin:0">Each company counts in proportion to its total value. If all 500 are worth $40 trillion and one company is worth $1 trillion, it makes up 2.5% of the index. Today the 10 largest companies make up close to 40% of it.</p></div>
+<div class="pcard"><h3>Who picks the 500</h3><p class="sub" style="margin:0">A committee at S&amp;P Dow Jones Indices chooses the companies and swaps some in and out during the year. The index started in its current form in 1957.</p></div>
+<div class="pcard"><h3>How people own it</h3><p class="sub" style="margin:0">You can't buy the index itself, but index funds like SPY and VOO hold all the companies in it, so one purchase spreads your money across all 500.</p></div>
+</div>
+<div class="pf" style="margin-top:20px">
+<div class="pcard"><h3>The S&amp;P 500 lately</h3><div id="spChart"></div></div>
+<div class="pcard"><h3>How it grows over time</h3>
+<div class="row2" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end">
+<label class="sub" style="display:grid;gap:4px">Starting amount ($)<span class="ptin" style="border-radius:12px"><input id="spAmt" type="number" min="1" step="1" value="100" inputmode="numeric" aria-label="Starting amount in dollars"></span></label>
+<label class="sub" style="display:grid;gap:4px">For <b id="spYrsL" style="color:var(--ink)">20 years</b><input id="spYrs" type="range" min="1" max="40" value="20" aria-label="Number of years"></label>
+</div>
+<div id="spOut"></div>
+<div class="vsb">Over long stretches, most professional fund managers who pick stocks do worse than the S&amp;P 500. That's why so many people simply buy an index fund.</div>
+</div>
+</div>
+<p class="disc">Sources: S&amp;P Dow Jones Indices; long-run average return figures from Fidelity and The Motley Fool. Educational only, not investment advice.</p>
+</div></section>
+
 <section class="band" id="invest"><div class="wrap">
 <h2>Ready to invest for real?</h2>
 <p style="color:var(--mute);margin:8px 0 0;max-width:68ch">Stockory is practice. To invest real money you need a brokerage account, which is like a bank account for stocks. All five brokers below charge $0 commission for online US stock trades and need no minimum deposit to open an account. Here's how they differ. Details checked in December 2026; always confirm on the broker's own site.</p>
@@ -795,14 +832,13 @@ footer .logo{color:#fff;margin-bottom:10px}
 </div>
 
 <div class="asec">
-<h3>Beginner and Pro</h3>
-<p class="sub">Switch anytime with the button at the top of the page. Your picks carry over.</p>
+<h3>The stocks</h3>
+<p class="sub">One simple setup for everyone.</p>
 <div class="modes">
-<div class="mcard"><div class="big">12<span>stocks</span></div><h4>Beginner</h4>
-<ul><li>The 12 best-known US stocks, from Apple to Coca-Cola</li><li>Just pick Up or Down. We assume a 1% move for the precision bonus</li><li>Plain-language hints on every card, like "4 up, 6 down in the last 10 weeks"</li><li>Simple charts with notes on what they mean</li><li>Practice weeks with the same 12 stocks</li></ul></div>
-<div class="mcard p"><div class="big">36<span>stocks</span></div><h4>Pro</h4>
-<ul><li>Up to 36 of the largest US companies, including Broadcom, Visa, Eli Lilly and Berkshire Hathaway</li><li>Guess the exact percent move to earn precision points</li><li>Filter by sector and sort by biggest movers, most volatile or your own picks</li><li>One-month change and daily swing on every card</li><li>What the crowd and each bot picked, plus full chart stats</li><li>Practice weeks with every Pro stock</li></ul>
-<p class="note"><span id="aboutPro">–</span> Pro stocks are live right now. The rest are added as soon as their price history is verified.</p></div>
+<div class="mcard"><div class="big"><span id="aboutPro">32</span><span>stocks</span></div><h4>Weekly board</h4>
+<ul><li>Some of the biggest US companies, from Apple and Nvidia to Coca-Cola and Walmart</li><li>Call Up or Down, or guess the exact percent for precision points</li><li>Filter by sector and sort by biggest movers or most volatile</li><li>Charts, one-month change and what the bots picked</li></ul></div>
+<div class="mcard p"><div class="big">500<span>stocks</span></div><h4>Your portfolio</h4>
+<ul><li>Search and pick any stock in the S&amp;P 500 for your $100,000 portfolio</li><li>Or tap Pick for me and see the reason behind every pick</li><li>Track it every day against the S&amp;P 500, with a portfolio checkup</li></ul></div>
 </div>
 </div>
 
@@ -822,7 +858,7 @@ footer .logo{color:#fff;margin-bottom:10px}
 <div class="asec faq">
 <h3>Questions</h3>
 <details><summary>Is Stockory really free?</summary><p>Yes. It's free to play, there's nothing to buy, and no real money is ever involved.</p></details>
-<details><summary>Do I need to know anything about stocks?</summary><p>No. Start in Beginner mode with 12 familiar companies and the short lessons. Move up to Pro when you want more stocks and deeper stats.</p></details>
+<details><summary>Do I need to know anything about stocks?</summary><p>No. Start with the short lessons and Daily picks, which use five well-known stocks a day. Every stock card has plain-language hints and a chart.</p></details>
 <details><summary>When do picks lock, and when are they scored?</summary><p>Picks lock at Monday's opening bell, 9:30 AM Eastern. They're scored once the week's final closing prices are in, usually Friday evening. When the market is closed on a Friday for a holiday, the week's last trading day counts and scoring happens once the next prices arrive.</p></details>
 <details><summary>Where do the prices come from?</summary><p>They're end-of-day closing prices from public financial data, checked against a second independent source before they're added, then updated after each trading day. They aren't live intraday quotes.</p></details>
 <details><summary>How are points worked out?</summary><p>A pick in the right direction earns 10 points. You earn up to 10 more for precision, losing 2 for each percentage point your guess is off. A wrong direction earns nothing. The leaderboard ranks by average points per pick.</p></details>
@@ -907,7 +943,7 @@ footer .logo{color:#fff;margin-bottom:10px}
 <div><a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4f6cff"/><rect x="7" y="17" width="4" height="8" rx="1.5" fill="#fff" opacity=".7"/><rect x="14" y="12" width="4" height="13" rx="1.5" fill="#fff" opacity=".85"/><rect x="21" y="7" width="4" height="18" rx="1.5" fill="#ffc43d"/></svg>Stockory</a>
 <p>A free stock prediction game. Call the biggest US stocks, beat the bots and your friends, and learn how the market moves. It's free to play and there's nothing to buy.</p></div>
 <div><h4>Play</h4><a href="#predict">This week's picks</a><a href="#practice">Practice</a><a href="#arcade">Quick games</a><a href="#daily">Daily picks</a><a href="#champ">Monthly championship</a><a href="#parties">Friend parties</a><a href="#moments">Market moments</a><a href="#leaderboard">Leaderboard</a><a href="#history">Your picks</a></div>
-<div><h4>Learn</h4><a href="#learn">Market basics</a><a href="#bots">Meet the bots</a><a href="#invest">Ready to invest</a><a href="#reviews">Reviews</a><a href="#legal">Terms of Use</a><a href="#legal">Contest rules</a><a href="#privacy">Privacy policy</a><a data-support href="#about-support">Support Stockory</a><a href="#scoring">How scoring works</a><a href="#about">About Stockory</a></div>
+<div><h4>Learn</h4><a href="#learn">Market basics</a><a href="#bots">Meet the bots</a><a href="#sp500">What is the S&amp;P 500?</a><a href="#invest">Ready to invest</a><a href="#reviews">Reviews</a><a href="#legal">Terms of Use</a><a href="#legal">Contest rules</a><a href="#privacy">Privacy policy</a><a data-support href="#about-support">Support Stockory</a><a href="#scoring">How scoring works</a><a href="#about">About Stockory</a></div>
 <div><h4>About the data</h4><p>End-of-day closing prices, added after each trading day and checked against a second source. Not live quotes, and they may occasionally contain errors.</p></div>
 </div>
 <div class="fine">
@@ -936,7 +972,7 @@ let PXN={};
 const ALL=()=>STOCKS.concat(Object.keys(PX).filter(t=>t!=='SPY'&&!STOCKS.some(s=>s.t===t)&&PXD[t].length>20).sort((a,b)=>(PRO_ORDER.indexOf(a)+99)%999-(PRO_ORDER.indexOf(b)+99)%999||a.localeCompare(b)).map(t=>({t,n:NAMES[t]?.[0]||PXN[t]||t,s:NAMES[t]?.[1]||'Other'})));
 const isPro=()=>!document.body.classList.contains('beg');
 const ACT=()=>isPro()?ALL():STOCKS;
-const findS=t=>ALL().find(x=>x.t===t)||{t,n:NAMES[t]?.[0]||t,s:''};
+const findS=t=>ALL().find(x=>x.t===t)||{t,n:NAMES[t]?.[0]||(typeof SPN!=='undefined'&&SPN[t])||t,s:''};
 
 /* seeded randomness */
 const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0};
@@ -1028,7 +1064,7 @@ function renderBoard(){
   $('asof').textContent='Real end-of-day closes as of '+prettyDate(META?.asOf||latest(STOCKS[0].t)[0])+'. Tap any chart for the full history. Not live quotes.';
   const lw=myWeeks()[lastWk]||{},lt=Object.keys(lw).filter(t=>R(t,lastWk)!=null);
   if(lt.length){let pts=0,h=0;for(const t of lt){const r=score(lw[t],R(t,lastWk));pts+=r.pts;h+=r.hit}
-    $('lastRes').innerHTML=`<div class="result"><span>Your result for ${wkLabel(lastWk)}</span><b>${pts.toFixed(1)} pts</b><span>${h} of ${lt.length} calls right</span><a href="#history">See details ›</a></div>`}else $('lastRes').innerHTML='';
+    $('lastRes').innerHTML=`<div class="result"><span>Your result for ${wkLabel(lastWk)}</span><b>${pts.toFixed(1)} pts</b><span>${h} of ${lt.length} calls right</span>${(()=>{const m=R('SPY',lastWk);return m==null?'':`<span>S&amp;P 500 that week: <b class="${cls(m)}" style="font-size:inherit">${sg2(m)}%</b></span>`})()}<a href="#history">See details ›</a></div>`}else $('lastRes').innerHTML='';
   $('board').innerHTML=boardList().map(s=>{
     const pk=draft[s.t],L=latest(s.t),c=crowd(s.t);
     const base=L[0]>fri(lastWk)?C(s.t,lastWk):C(s.t,lastWk-1);
@@ -1235,7 +1271,7 @@ $('secs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if
 $('sortBy').addEventListener('change',e=>{sortBy=e.target.value;renderBoard()});
 /* beginner / pro */
 const setMode=m=>{const was=document.body.classList.contains('beg');document.body.classList.toggle('beg',m!=='pro');if(was!==(m!=='pro')&&typeof pr!=='undefined'){pr={w:null,picks:{},shown:false};if(ready()){renderBoard();renderPractice();hlQ=null;renderGames()}}$('mBeg').setAttribute('aria-pressed',m!=='pro');$('mPro').setAttribute('aria-pressed',m==='pro');try{localStorage.setItem('bw.mode',m)}catch(e){}};
-let m0='beg';try{m0=localStorage.getItem('bw.mode')||'beg'}catch(e){}setMode(m0);
+setMode('pro');
 $('mBeg').onclick=()=>setMode('beg');$('mPro').onclick=()=>setMode('pro');
 
 /* quick games, moments, trophies */
@@ -1279,7 +1315,7 @@ const TRO=[
 ['On fire','Higher or Lower streak of 10',()=>G.hlB>=10,'var(--red)'],
 ['History buff','Answer every market moment',()=>MOM.every(m=>G.mom[m.id]),'var(--sun)'],
 ['Bot beater','Beat all four bots in a practice week',()=>G.beat>0,'var(--deep)'],
-['Explorer','Try Pro mode',()=>G.pro>0,'var(--brand)'],
+['Explorer','Build a $100,000 portfolio',()=>{try{return !!myPort()}catch(e){return false}},'var(--brand)'],
 ['Daily player','Finish a daily challenge',()=>(DCS.best||0)>0,'var(--sun)'],
 ['Quiz whiz','Ace all six quick checks',()=>G.quiz&&[0,1,2,3,4,5].every(i=>G.quiz[i]===1),'var(--slate)'],
 ['Coached','Unlock your coach with 10 calls',()=>coachCalls().length>=10,'var(--red)']];
@@ -1396,7 +1432,7 @@ const start=d=>{
 
 let seeded=false;
 function applyPrices(D){PX={};PXD={};META=null;for(const k in memo)delete memo[k];
-    D.forEach(({id,d})=>{if(id==='_meta')META=d;else if(d&&Array.isArray(d.dates)){const k=String(d.t||id);if(d.n)PXN[k]=String(d.n);setPX(k,d)}});
+    D.forEach(({id,d})=>{if(id==='_meta')META=d;else if(id==='_sp500'){if(d&&d.c){SPX=d;spxFor=null}}else if(id==='_news'){if(d&&d.items)NEWS=d}else if(d&&Array.isArray(d.dates)&&d.closes){const k=String(d.t||id);if(d.n)PXN[k]=String(d.n);setPX(k,d)}});
     const ow=openWk;clock();if(ow!==openWk&&!touched)draft={...saved()};safeBoard();renderRest()}
 function useSeed(){if(seeded||ready())return;seeded=true;
   try{applyPrices(JSON.parse(document.getElementById('seed').textContent))}catch(e){}
@@ -1409,7 +1445,7 @@ async function connect(){
     if(!db||!user){clearTimeout(timer);fallback('Playing solo: picks are saved in this browser only.');return}
     db.collection('prices').onSnapshot(s=>{
       PX={};PXD={};META=null;for(const k in memo)delete memo[k];
-      s.docs.forEach(d=>{const x=d.data();if(d.id==='_meta')META=x;else if(x&&Array.isArray(x.dates)){const k=String(x.t||d.id);if(x.n)PXN[k]=String(x.n);setPX(k,x)}});
+      s.docs.forEach(d=>{const x=d.data();if(d.id==='_meta')META=x;else if(d.id==='_sp500'){if(x&&x.c){SPX=x;spxFor=null}}else if(d.id==='_news'){if(x&&x.items)NEWS=x}else if(x&&Array.isArray(x.dates)&&x.closes){const k=String(x.t||d.id);if(x.n)PXN[k]=String(x.n);setPX(k,x)}});
       if(!ready()){if(s.metadata?.fromCache)pricesMsg='Connecting…';else{seeded=false;useSeed()}}
       const ow=openWk;clock();if(ow!==openWk&&!touched)draft={...saved()};
       safeBoard();renderRest();
@@ -1486,13 +1522,16 @@ function renderPortMine(){const el=$('pfMine');const p=myPort();
 <div class="pbig"><div><b>${money(st.v)}</b><span>value now</span></div><div><b class="${cls(st.r)}">${sg2(st.r)}%</b><span>your return</span></div><div><b class="${cls(st.m||0)}">${st.m==null?'–':sg2(st.m)+'%'}</b><span>S&amp;P 500, same days</span></div></div>
 <div class="vsb ${c}">${msg}</div>${pLine(p)}
 <table class="ptab"><thead><tr><th>Stock</th><th>Invested</th><th>Worth now</th><th>Change</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b> <span class="nm" style="color:var(--mute)">${esc(findS(r[0]).n)}</span></td><td>${money(r[1])}</td><td>${money(r[2])}</td><td class="${cls(r[3])}">${sg(r[3],2)}%</td></tr>`).join('')}${p.cash>=1?`<tr><td>Cash</td><td>${money(p.cash)}</td><td>${money(p.cash)}</td><td>0.00%</td></tr>`:''}</tbody></table>
-<div class="pbtns"><button type="button" data-pa="copy">Copy my result</button><button type="button" data-pa="reset">${pReset?'Tap again to start over':'Start over'}</button><span class="sub" id="pfMsg">${pMsg}</span></div>`;return}
+<div class="pbtns"><button type="button" data-checkup>🩺 Check my portfolio</button><button type="button" data-pa="copy">Copy my result</button><button type="button" data-pa="reset">${pReset?'Tap again to start over':'Start over'}</button><span class="sub" id="pfMsg">${pMsg}</span></div><div id="pfCheck"></div>`;return}
   if(document.activeElement&&el.contains(document.activeElement)&&el.querySelector('.alloc'))return;
   const d=pLast(),list=ACT().filter(s=>closeOn(s.t,d));
   const fr=dS('SPY').map(x=>x[0]).filter(x=>new Date(x+'T12:00:00Z').getUTCDay()===5&&x<d);
-  el.innerHTML=`<h3>Build your portfolio</h3><p class="sub">Type how many dollars to put in each stock. You buy at the ${prettyDate(d)} closing price. Fractional shares are fine and there are no fees. ${isPro()?'':'Switch to Pro to choose from more stocks.'}</p>
+  el.innerHTML=`<h3>Build your portfolio</h3><p class="sub">Type how many dollars to put in each stock. You buy at the ${prettyDate(d)} closing price. Fractional shares are fine and there are no fees. Search for any S&amp;P 500 stock, or let Stockory pick.</p>
+<div class="pickme"><b>✨ Pick for me</b><div class="pbtns"><button type="button" data-pick="balanced">Balanced</button><button type="button" data-pick="steady">Big and steady</button><button type="button" data-pick="hot">Hot streak</button></div></div>
+<div id="pfWhyBox">${pfWhy}</div>
 <div class="pbtns"><button type="button" data-pa="even">Split evenly</button><button type="button" data-pa="top">5 biggest companies</button><button type="button" data-pa="clear">Clear</button></div>
-<div class="alloc">${list.map(s=>`<div class="arow"><b>${s.t}</b><span class="nm">${esc(s.n)}<small>$${closeOn(s.t,d)[1].toFixed(2)}</small></span><label>$<input type="number" inputmode="decimal" min="0" step="100" data-pt="${s.t}" value="${pDraft[s.t]?Math.round(pDraft[s.t]*100)/100:''}" aria-label="Dollars in ${esc(s.n)}"></label></div>`).join('')}</div>
+<label class="ptin" style="border-radius:12px"><input id="pfSearch" value="${esc(pfQ)}" placeholder="Search any S&amp;P 500 stock: name or ticker" aria-label="Search stocks" autocomplete="off"></label>
+<div class="alloc" id="pfList">${pfListHTML()}</div>
 <div><div class="cashbar" id="pfBar"><i></i></div><p class="sub" id="pfCash" style="margin-top:6px"></p></div>
 <div class="pbtns"><button type="button" class="go" data-pa="start" id="pfGo">Start my portfolio</button><span class="sub" id="pfMsg">${pMsg}</span></div>
 <div class="ptest"><b>Test it in the past first</b><p class="sub" style="margin:0">See how this exact portfolio would have done if you had built it on an earlier date. Tests don't count on the leaderboard.</p>
@@ -1513,7 +1552,7 @@ ${bm!=null?`<tr class="bm"><td>Benchmark: S&amp;P 500 index fund</td><td>${prett
 <p class="sub">The bots built their portfolios on ${bs?prettyDate(bs):'–'} and never trade. Over long stretches, most professional fund managers fail to beat the S&amp;P 500. See "Beating the market" in Learn.</p>`;
   if(shared&&user){const need=Object.keys(all).filter(id=>id!==uid&&all[id]?.port&&!(id in names));if(need.length)user.profiles(need).then(r=>{need.forEach(id=>names[id]=r?.[id]?.name||'Player');renderPortLb()}).catch(()=>{})}}
 
-function renderPort(){if(!$('pfMine'))return;if(!pOK()){$('pfMine').innerHTML='<p class="sub">Prices are loading…</p>';$('pfLb').innerHTML='';return}renderPortMine();renderPortLb()}
+function renderPort(){if(!$('pfMine'))return;try{mergeSPX()}catch(e){}if(!pOK()){$('pfMine').innerHTML='<p class="sub">Prices are loading…</p>';$('pfLb').innerHTML='';return}renderPortMine();renderPortLb()}
 
 async function savePort(p){port=p;try{localStorage.setItem('bw.port',JSON.stringify(p))}catch(e){}
   if(shared&&!solo&&uid&&loaded){const doc=myDoc({port:p||null});
@@ -1526,7 +1565,7 @@ $('pfMine').addEventListener('click',async e=>{const b=e.target.closest('[data-p
   const list=ACT().filter(s=>closeOn(s.t,d)).map(s=>s.t);
   if(a==='even'){pDraft={};const each=Math.floor(PSTART/list.length*100)/100;list.forEach(t=>pDraft[t]=each)}
   else if(a==='top'){pDraft={};['NVDA','AAPL','MSFT','GOOGL','AMZN'].forEach(t=>pDraft[t]=20000)}
-  else if(a==='clear')pDraft={};
+  else if(a==='clear'){pDraft={};pfWhy=''}
   else if(a==='start'){const inv=pInvested();if(!(inv>0)||inv>PSTART+0.005)return;const p=buildPort(pDraft,d);pTestOut='';await savePort(p);renderPort();renderPortLb();document.getElementById('portfolio').scrollIntoView({behavior:'smooth',block:'start'});return}
   else if(a==='test'){const from=$('pfFrom').value,inv=pInvested();if(!(inv>0)){pTestOut='<p class="sub">Put some money in at least one stock first.</p>'}else if(inv>PSTART+0.005){pTestOut='<p class="sub">You are over $100,000. Lower some amounts first.</p>'}else{
       const p=buildPort(pDraft,from),v=pValue(p,d),r=pct(v,PSTART),m=spyRet(from,d),ex=r-m,miss=Object.keys(pDraft).filter(t=>!p.h[t]);
@@ -1561,7 +1600,7 @@ function renderParties(){const el=$('ptBox');if(!el)return;
   if(!ptLive()){el.innerHTML=`<div class="pcard"><h3>Play with friends</h3><p class="sub">${shared&&solo?'You can see this page but not post to it, so you can\'t start or join parties. Ask the site owner for an invite.':'Parties need the shared online version of Stockory, where everyone plays on the same board. This copy is playing solo, so parties are turned off here.'}</p></div>`;return}
   const mine=ptMine();
   const head=`<div class="pf"><div class="pcard"><h3>Start a party</h3><p class="sub">Your party runs for one market week, the week of ${wkLabel(openWk)}. Everyone gets $100,000 to invest, portfolios lock at the market open on ${localTime(lockAt(openWk))}, and whoever has the most money at Friday's close wins.</p>
-<div class="pbtns"><label class="ptin"><input id="ptName" maxlength="30" placeholder="Party name, e.g. Mulholland Family" aria-label="Party name"></label><button type="button" class="go" data-pt-act="create">Create party</button></div></div>
+<div class="pbtns"><label class="ptin"><input id="ptName" maxlength="30" placeholder="Party name, like Friday Night Traders" aria-label="Party name"></label><button type="button" class="go" data-pt-act="create">Create party</button></div></div>
 <div class="pcard"><h3>Join a party</h3><p class="sub">Got a code from a friend? Type it here.</p>
 <div class="pbtns"><label class="ptin"><input id="ptJoin" maxlength="6" placeholder="6-letter code" aria-label="Party code" style="text-transform:uppercase;letter-spacing:.15em"></label><button type="button" class="go" data-pt-act="join">Join</button></div></div></div>
 <p class="sub" id="ptMsg" role="status" style="margin:12px 0 0">${ptMsg}</p>`;
@@ -1800,6 +1839,7 @@ function renderDaily(){const el=$('dpBox');if(!el)return;if(!pOK()){el.innerHTML
 <div class="dplist">${rows}</div><p class="sub" style="margin:0"><b>${done}/5</b> called · 🔥 ${st}-day streak <span id="dpSaved" style="margin-left:6px">${dpMsg}</span></p></div>
 <div class="pcard"><h3>Results for ${prettyDate(L)}</h3>${Object.keys(lp).length?`<div class="vsb ${sc.c>=3?'up':'dn'}">You got ${sc.c} of ${sc.n} right${sc.c===5?'. Perfect day!':sc.c>=3?'. Nice!':'. Tomorrow\'s a new day.'}</div>`:`<p class="sub" style="margin:0">You didn't make picks for this day. Here's how its five stocks moved:</p>`}
 <table class="ptab"><thead><tr><th>Stock</th><th>Move</th><th>Your call</th><th></th></tr></thead><tbody>${res}</tbody></table>
+${(()=>{const m=dpMove('SPY',L);if(m==null)return'';const d=Math.sign(m)||1,mk=lastList.filter(s=>{const x=dpMove(s.t,L);return x!=null&&(Math.sign(x)===d||x===0)}).length;return `<p class="sub" style="margin:0">The S&amp;P 500 went <b class="${cls(m)}">${m>=0?'up':'down'} ${Math.abs(m).toFixed(2)}%</b> that day. Calling every stock the same way as the market would have gotten ${mk} of ${lastList.length} right.</p>`})()}
 <b>Daily leaderboard</b><p class="sub" style="margin:0">Correct calls over the last 10 trading days.</p>
 <table class="ptab"><tbody>${people.slice(0,10).map((p,i)=>`<tr class="${p.kind==='me'?'me':''}"><td>${i+1}. <b>${esc(p.name)}</b>${p.kind==='bot'?' <span class="sub" style="font-size:12px">bot</span>':bdg(p.id)}</td><td>${p.c} / ${p.n}</td></tr>`).join('')}</tbody></table></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dp]');if(!b)return;const [t,v]=b.dataset.dp.split(':'),D=dpOpenDay();
@@ -1858,7 +1898,94 @@ document.addEventListener('click',async e=>{if(!e.target.closest('[data-install]
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(m)m.textContent=ios?'On iPhone: tap the Share button in Safari, then "Add to Home Screen".':'Open this site in Chrome or Safari on your phone, then use the browser menu and choose "Add to Home Screen" or "Install app".'});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-function renderFeat5(){try{renderDaily()}catch(e){console.error(e)}try{if(!MC.cur)mcNew();else renderMC()}catch(e){console.error(e)}try{if(!GP.cur)gpNew();else renderGP()}catch(e){console.error(e)}try{renderReviews()}catch(e){console.error(e)}}
+function renderFeat5(){try{renderToday()}catch(e){console.error(e)}try{renderSP()}catch(e){console.error(e)}try{renderDaily()}catch(e){console.error(e)}try{if(!MC.cur)mcNew();else renderMC()}catch(e){console.error(e)}try{if(!GP.cur)gpNew();else renderGP()}catch(e){console.error(e)}try{renderReviews()}catch(e){console.error(e)}}
+
+/* ===== S&P 500 explainer ===== */
+function renderSP(){const el=$('spChart');if(!el||!pOK())return;const a=dS('SPY');if(a.length<3)return;
+  const v=a.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),W=640,H=200,p=10,X=i=>p+i*(W-2*p)/(v.length-1),Y=y=>H-p-(y-lo)/((hi-lo)||1)*(H-2*p);
+  const ch=pct(v[v.length-1],v[0]);let best=null,worst=null,ups=0;
+  for(let i=1;i<a.length;i++){const m=pct(a[i][1],a[i-1][1]);if(m>0)ups++;if(!best||m>best[1])best=[a[i][0],m];if(!worst||m<worst[1])worst=[a[i][0],m]}
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="S&P 500 fund price from ${prettyDate(a[0][0])} to ${prettyDate(a[a.length-1][0])}"><path d="${v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('')}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-linejoin="round"/></svg>
+<div class="pkey"><span>${prettyDate(a[0][0])}: $${v[0].toFixed(2)}</span><span>${prettyDate(a[a.length-1][0])}: $${v[v.length-1].toFixed(2)}</span></div>
+<div class="pbig"><div><b class="${cls(ch)}">${sg2(ch)}%</b><span>since ${prettyDate(a[0][0])}</span></div><div><b class="up">${sg2(best[1])}%</b><span>best day, ${prettyDate(best[0])}</span></div><div><b class="dn">${sg2(worst[1])}%</b><span>worst day, ${prettyDate(worst[0])}</span></div><div><b>${ups} of ${a.length-1}</b><span>days it went up</span></div></div>
+<p class="sub" style="margin:0">Prices are for SPY, a fund that tracks the S&amp;P 500, so you can see real dollar amounts.</p>`;
+  spCalc()}
+function spCalc(){const o=$('spOut');if(!o)return;const amt=Math.max(1,+$('spAmt').value||100),yrs=+$('spYrs').value||20;$('spYrsL').textContent=yrs+' year'+(yrs===1?'':'s');
+  const good=amt*Math.pow(1.10,yrs),bad=amt*Math.pow(1.015,yrs);
+  o.innerHTML=`<div class="pbig"><div><b class="up">${money(good)}</b><span>at the long-run average, about 10% a year</span></div><div><b>${money(bad)}</b><span>at a weak stretch like the 2000s, about 1.5% a year</span></div></div>
+<p class="sub" style="margin:0">Starting with ${money(amt)}, with dividends reinvested and no fees. These use past averages to show how growth stacks up over time. Real returns zigzag year to year, and nobody knows the future.</p>`}
+document.addEventListener('input',e=>{if(e.target.id==='spAmt'||e.target.id==='spYrs')spCalc()});
+
+/* ===== S&P 500 universe, news, portfolio today, pick for me, checkup ===== */
+let SPX=null,NEWS=null,spxFor=null;const SPN={},SPS={};
+if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname)){
+  fetch('sp500.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.c){SPX=d;spxFor=null;renderRest()}}).catch(()=>{});
+  fetch('news.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.items){NEWS=d;renderRest()}}).catch(()=>{})}
+function mergeSPX(){if(!SPX||spxFor===PXD)return;spxFor=PXD;
+  for(const t in SPX.c){SPN[t]=SPX.names?.[t]||t;SPS[t]=SPX.sectors?.[t]||'';if(PXD[t]&&PXD[t].length)continue;
+    const row=[];SPX.c[t].forEach((v,i)=>{if(v!=null)row.push([SPX.dates[i],v])});if(row.length)PXD[t]=row}}
+const secOf=t=>SPS[t]||(ALL().find(x=>x.t===t)||{}).s||'Other';
+const nameOf=t=>(ALL().find(x=>x.t===t)||{}).n||SPN[t]||NAMES[t]?.[0]||t;
+function universe(){const d=pLast(),seen=new Set(),out=[];for(const s of ALL()){if(closeOn(s.t,d)){seen.add(s.t);out.push({t:s.t,n:s.n})}}
+  for(const t in SPN){if(!seen.has(t)&&closeOn(t,d)){seen.add(t);out.push({t,n:SPN[t]})}}return out}
+
+/* builder list with search */
+let pfQ='';
+function pfListHTML(){const d=pLast(),U=universe(),q=pfQ.trim().toLowerCase();
+  let list=q?U.filter(s=>s.t.toLowerCase().startsWith(q)||s.n.toLowerCase().includes(q)):ALL().filter(s=>closeOn(s.t,d));
+  const have=Object.keys(pDraft).filter(t=>pDraft[t]>0&&!list.some(s=>s.t===t)).map(t=>({t,n:nameOf(t)}));
+  list=[...have,...list].slice(0,q?40:60);
+  if(!list.length)return `<p class="sub">No stock matches "${esc(pfQ)}".${SPX?'':' Searching all 500 S&amp;P stocks works on the live site.'}</p>`;
+  return list.map(s=>`<div class="arow"><b>${s.t}</b><span class="nm">${esc(s.n)}<small>$${closeOn(s.t,d)[1].toFixed(2)}</small></span><label>$<input type="number" inputmode="decimal" min="0" step="100" data-pt="${s.t}" value="${pDraft[s.t]?Math.round(pDraft[s.t]*100)/100:''}" aria-label="Dollars in ${esc(s.n)}"></label></div>`).join('')}
+document.addEventListener('input',e=>{if(e.target.id==='pfSearch'){pfQ=e.target.value;const l=$('pfList');if(l)l.innerHTML=pfListHTML()}});
+
+/* pick for me */
+function volN(t,n){const a=dS(t).slice(-(n+1));if(a.length<n/2)return 99;let s=0;for(let i=1;i<a.length;i++)s+=Math.abs(pct(a[i][1],a[i-1][1]));return s/(a.length-1)}
+function mom(t,n){const a=dS(t);if(a.length<n+1)return null;return pct(a[a.length-1][1],a[a.length-1-n][1])}
+function pickFor(style){const d=pLast(),pool=universe().filter(s=>dS(s.t).length>=21);if(pool.length<5)return null;const big=ALL().map(s=>s.t).filter(t=>closeOn(t,d));let picks=[];
+  if(style==='balanced'){const by={};for(const s of pool){const sec=secOf(s.t);if(sec==='Other')continue;const v=volN(s.t,20);if(!by[sec]||v<by[sec].v)by[sec]={t:s.t,v,sec}}
+    picks=Object.values(by).sort((a,b)=>a.v-b.v).slice(0,10).map(x=>({t:x.t,why:`Steadiest ${x.sec} stock here: its price moved about ${x.v.toFixed(1)}% a day on average over the last month. One per sector spreads your risk.`}))}
+  else if(style==='steady'){picks=big.map(t=>({t,v:volN(t,20)})).sort((a,b)=>a.v-b.v).slice(0,8).map(x=>({t:x.t,why:`One of the biggest US companies, and one of the calmest lately: about ${x.v.toFixed(1)}% a day of movement over the last month.`}))}
+  else{picks=pool.map(s=>({t:s.t,m:mom(s.t,20)})).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m).slice(0,8).map(x=>({t:x.t,why:`Up ${x.m.toFixed(1)}% over the last 20 trading days. Hot streaks can keep going, but they often cool off, so this style is riskier.`}))}
+  if(style==='balanced'&&picks.length<5)return pickFor('steady');
+  if(!picks.length)return null;const each=Math.floor(PSTART/picks.length*100)/100;return{alloc:Object.fromEntries(picks.map(p=>[p.t,each])),picks,each}}
+let pfWhy='';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const r=pickFor(b.dataset.pick);
+  if(!r){pfWhy='<p class="sub">Not enough price history yet to pick. Try again after a few more trading days.</p>'}
+  else{pDraft={...r.alloc};try{localStorage.setItem('bw.pdraft',JSON.stringify(pDraft))}catch(err){}
+    const label={balanced:'Balanced',steady:'Big and steady',hot:'Hot streak'}[b.dataset.pick];
+    pfWhy=`<div class="why"><b>${label}: ${r.picks.length} stocks, ${money(r.each)} each</b><ul>${r.picks.map(p=>`<li><b>${p.t}</b> ${esc(nameOf(p.t))}: ${p.why}</li>`).join('')}</ul><p class="sub" style="margin:0">Stockory's picker follows the simple rules shown above, using real prices. Change any amount before you start. It's practice, not advice.</p></div>`}
+  pfQ='';renderPortMine();const w=$('pfWhyBox');w&&w.scrollIntoView({behavior:'smooth',block:'nearest'})});
+
+/* portfolio checkup */
+function checkup(p){const d=pLast(),st=pStats(p);if(!st)return'';const pos=Object.keys(p.h).map(t=>{const c=closeOn(t,d);return{t,v:p.h[t]*c[1],g:pct(c[1],closeOn(t,p.start)[1]),s:secOf(t)}}).sort((a,b)=>b.v-a.v);
+  const tot=st.v,sec={};pos.forEach(x=>sec[x.s]=(sec[x.s]||0)+x.v);const secs=Object.entries(sec).sort((a,b)=>b[1]-a[1]);
+  const top=pos[0],topPct=top.v/tot*100,secPct=secs[0][1]/tot*100,cashPct=(p.cash||0)/tot*100,tips=[];
+  tips.push(pos.length<5?['dn',`Only ${pos.length} stock${pos.length===1?'':'s'}. One bad day for a single company can hurt a lot. Many investors hold 10 or more.`]:['up',`${pos.length} stocks. That spreads your risk across several companies.`]);
+  tips.push(secPct>50?['dn',`${secPct.toFixed(0)}% is in ${esc(secs[0][0])}. When one industry slumps, everything you own falls together.`]:['up',`${secs.length} different sectors, and no sector is more than half your money.`]);
+  if(topPct>30)tips.push(['dn',`${top.t} is ${topPct.toFixed(0)}% of your portfolio. That's a big bet on one company.`]);
+  if(cashPct>10)tips.push(['',`${cashPct.toFixed(0)}% is sitting in cash, which earns nothing here.`]);
+  if(st.d>p.start){const best=[...pos].sort((a,b)=>b.g-a.g);tips.push(['',`Best performer: ${best[0].t} (${sg2(best[0].g)}%). Weakest: ${best[best.length-1].t} (${sg2(best[best.length-1].g)}%).`]);
+    tips.push(st.ex>=0?['up',`You're ahead of the S&P 500 by ${st.ex.toFixed(2)} points so far. Check again after a few weeks: short-term leads come and go.`]:['dn',`The S&P 500 is ahead of you by ${Math.abs(st.ex).toFixed(2)} points. Owning the whole index would have done better so far.`])}
+  return `<div class="why"><b>Portfolio checkup</b><ul class="chk">${tips.map(([c,t])=>`<li class="${c}">${t}</li>`).join('')}</ul><p class="sub" style="margin:0">Based on simple rules about spreading risk. Educational only, not advice.</p></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-checkup]'))return;const box=$('pfCheck');if(!box)return;box.innerHTML=box.innerHTML?'':checkup(myPort())});
+
+/* today: your portfolio + news */
+function newsHTML(p){if(!NEWS||!NEWS.items?.length)return`<p class="sub" style="margin:0">${/claude/.test(location.hostname)?'Market headlines show on the live site.':'Headlines update a few times each weekday.'}</p>`;
+  const mine=p?Object.keys(p.h).map(t=>[t,nameOf(t).split(/[ ,.]/)[0].toLowerCase()]):[];
+  const items=NEWS.items.slice(0,8).map(n=>{const hit=mine.find(([t,w])=>new RegExp('\\b'+t+'\\b').test(n.title)||(w.length>3&&n.title.toLowerCase().includes(w)));return{...n,hit:hit?.[0]}}).sort((a,b)=>(!!b.hit)-(!!a.hit));
+  return `<ul class="news">${items.map(n=>`<li>${n.hit?`<span class="tag">${n.hit}</span> `:''}<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><span class="sub"> · ${esc(n.source||'News')}${n.t?' · '+new Date(n.t).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):''}</span></li>`).join('')}</ul><p class="sub" style="margin:0;font-size:12px">Headlines link to the publishers' own sites. Stockory doesn't write or check these stories.</p>`}
+function renderToday(){const el=$('todayBox');if(!el||!pOK())return;mergeSPX();const p=myPort(),d=pLast();let left;
+  if(p){const st=pStats(p),prev=dS('SPY').map(x=>x[0]).filter(x=>x<d).pop();
+    if(!st){left='<p class="sub">Loading your portfolio…</p>'}else{
+    const pv=prev&&prev>=p.start?pValue(p,prev):null,dayCh=pv?st.v-pv:null,dayPct=pv?pct(st.v,pv):null,spyDay=prev?spyRet(prev,d):null;
+    const rows=Object.keys(p.h).map(t=>{const a=dS(t),i=a.findIndex(x=>x[0]===d);return{t,m:i>0?pct(a[i][1],a[i-1][1]):null}}).sort((a,b)=>(b.m??-99)-(a.m??-99));
+    left=`<h3>Your portfolio today</h3><div class="pbig"><div><b>${money(st.v)}</b><span>worth now</span></div><div><b class="${cls(dayCh||0)}">${dayCh==null?'–':(dayCh>=0?'+':'−')+money(Math.abs(dayCh)).slice(1)}</b><span>${dayPct==null?'first day':'today, '+sg2(dayPct)+'%'}</span></div><div><b class="${cls(st.r)}">${sg2(st.r)}%</b><span>since you started</span></div></div>
+${spyDay!=null&&dayPct!=null?`<div class="vsb ${dayPct>=spyDay?'up':'dn'}">On ${prettyDate(d)} the S&amp;P 500 moved ${sg2(spyDay)}%. You ${dayPct>=spyDay?'beat':'trailed'} it by ${Math.abs(dayPct-spyDay).toFixed(2)} points.</div>`:''}
+<div class="chips2">${rows.map(r=>`<span class="${cls(r.m||0)}"><b>${r.t}</b> ${r.m==null?'–':sg2(r.m)+'%'}</span>`).join('')}</div>
+<div class="pbtns"><a class="go" href="#portfolio" style="display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none">Open my portfolio</a></div>`}}
+  else left=`<h3>Start your $100,000 portfolio</h3><p class="sub">Pick any S&amp;P 500 stocks with practice money, or tap Pick for me, then see how you do against the market every day.</p><div class="pbtns"><a class="go" href="#portfolio" style="display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;text-decoration:none">Build my portfolio</a></div>`;
+  el.innerHTML=`<div class="pcard">${left}</div><div class="pcard"><h3>Market news</h3>${newsHTML(p)}</div>`}
 
 const h=window.claude?.hot;
 if(h?.ready)h.ready(start);else start(h?.data??{});

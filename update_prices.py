@@ -78,7 +78,7 @@ def main():
     second_ok = 0
 
     for doc in docs:
-        if doc["id"] == "_meta":
+        if doc["id"].startswith("_"):
             continue
         d = doc["d"]
         t = d.get("t", doc["id"])
@@ -117,7 +117,7 @@ def main():
         problems.append("Second source (Stooq) gave no data today, so Yahoo prices were used alone.")
 
     # Mark the data date only when every required stock is complete through it
-    by_t = {x["d"].get("t", x["id"]): x["d"] for x in docs if x["id"] != "_meta"}
+    by_t = {x["d"].get("t", x["id"]): x["d"] for x in docs if not x["id"].startswith("_")}
     have = [by_t[t]["dates"][-1] for t in MUST_HAVE if t in by_t]
     if meta and len(have) == len(MUST_HAVE):
         common = min(have)
@@ -125,6 +125,13 @@ def main():
             meta["d"]["asOf"] = common
             meta["d"]["updated"] = int(time.time() * 1000)
             meta["d"]["source"] = "Yahoo Finance, checked against Stooq"
+
+    # S&P 500 prices for portfolios, and the day's market headlines
+    try:
+        import update_sp500
+        update_sp500.add_to(docs)
+    except Exception as e:
+        problems.append(f"S&P 500 and news step skipped ({e.__class__.__name__})")
 
     with open(FILE, "w") as f:
         json.dump(docs, f, separators=(",", ":"))
