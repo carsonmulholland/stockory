@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat the coin | Stockory</title>
+<meta name="description" content="Ten real stock charts. Up or down? See if you can beat a coin flip. Free, takes a minute.">
+<meta property="og:title" content="Can you beat a coin flip at stocks?">
+<meta property="og:description" content="Ten real charts, one minute, no sign-up.">
+<meta property="og:image" content="https://stockorygame.netlify.app/icon-512.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100svh;background:#2747e8;color:#fff;font:17px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+main{width:min(560px,100%);margin:auto;padding:20px}
+h1{font:800 clamp(38px,10vw,58px)/1 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 14px}a{color:#fff}
+.logo{font:800 20px Archivo,Inter,sans-serif;text-decoration:none;padding:16px 20px}
+button,.btn{font:700 18px Inter,sans-serif;min-height:58px;border:0;border-radius:14px;cursor:pointer;width:100%;display:grid;place-items:center;text-decoration:none}
+.sun{background:#ffc43d;color:#1b1a10}.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffff80;margin-top:10px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.score div{background:#1c35ba;border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:baseline}
+.score b{font:800 26px Archivo,Inter,sans-serif}
+.card{background:#fff;color:#12172a;border-radius:18px;padding:18px}
+.card h2{font:800 24px/1.1 Archivo,Inter,sans-serif;margin:0}.card small{font-size:15px;color:#596178}
+svg{display:block;width:100%;height:200px;margin:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.up{background:#0b8259;color:#fff}.dn{background:#d2383d;color:#fff}
+#say{min-height:52px;margin:12px 0 0;font-weight:600}
+.big{font:800 clamp(56px,18vw,96px)/1 Archivo,Inter,sans-serif;color:#ffc43d;margin:0 0 8px}
+footer{font-size:13px;padding:16px 20px;color:#dfe5ff;text-align:center}
+</style>
+</head>
+<body>
+<a class="logo" href="/">Stockory</a>
+<main>
+<section id="intro"><h1>Can you beat a coin flip at stocks?</h1><p>You get ten real charts. Call whether each stock closed higher or lower the next day. A coin plays against you.</p><button class="sun" id="go" type="button">Play</button><p id="err" role="status" style="margin-top:12px"></p></section>
+<section id="play" hidden><div class="score"><div>You <b id="me">0</b></div><div>Coin <b id="coin">0</b></div></div>
+<div class="card"><h2 id="name"></h2><small id="when"></small><svg id="ch" viewBox="0 0 500 200" preserveAspectRatio="none" role="img" aria-label="Closing prices over the last 20 trading days"></svg><div class="two" id="btns"><button class="up" type="button" data-d="1">▲ Higher</button><button class="dn" type="button" data-d="-1">▼ Lower</button></div><button class="sun" id="next" type="button" hidden>Next chart</button><p id="say" role="status"></p></div></section>
+<section id="end" hidden><p class="big" id="res"></p><h1 id="head" style="font-size:36px"></h1><p id="why"></p><a class="btn sun" href="/">Play today's real picks</a><button class="line" id="share" type="button">Challenge a friend</button><button class="line" id="again" type="button">Play again</button><p id="msg" role="status" style="margin-top:12px"></p></section>
+</main>
+<footer>A game for learning, not investment advice. Real end-of-day closing prices.</footer>
+<script>
+{
+const $=i=>document.getElementById(i),N=10,NAMES={AAPL:'Apple',AMZN:'Amazon',GOOGL:'Alphabet (Google)',JPM:'JPMorgan',KO:'Coca-Cola',META:'Meta',MSFT:'Microsoft',NFLX:'Netflix',NVDA:'Nvidia',TSLA:'Tesla',WMT:'Walmart',XOM:'Exxon Mobil',AMD:'AMD',AVGO:'Broadcom',BAC:'Bank of America',CSCO:'Cisco',HD:'Home Depot',IBM:'IBM',INTC:'Intel',JNJ:'Johnson & Johnson',LLY:'Eli Lilly',MA:'Mastercard',MU:'Micron',ORCL:'Oracle',PG:'Procter & Gamble',PLTR:'Palantir',UNH:'UnitedHealth',V:'Visa'};
+let data=[],q=[],n=0,me=0,coin=0,cur;
+const rnd=k=>Math.floor(Math.random()*k),day=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+const load=fetch('prices.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{data=a.filter(x=>Object.hasOwn(NAMES,x.id)&&Array.isArray(x.d?.closes)&&x.d.closes.length>22&&x.d.dates?.length===x.d.closes.length);if(!data.length)throw 0});
+load.catch(()=>{});
+function chart(c,reveal){const v=reveal?c.y:c.y.slice(0,-1),lo=Math.min(...c.y),hi=Math.max(...c.y),X=i=>12+i*476/(c.y.length-1),Y=p=>185-(p-lo)/((hi-lo)||1)*170,l=v.length-1;
+ $('ch').innerHTML=`<polyline points="${v.slice(0,20).map((p,i)=>X(i)+','+Y(p)).join(' ')}" fill="none" stroke="#2747e8" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+(reveal?`<line x1="${X(l-1)}" y1="${Y(v[l-1])}" x2="${X(l)}" y2="${Y(v[l])}" stroke="${v[l]>v[l-1]?'#0b8259':'#d2383d'}" stroke-width="6" vector-effect="non-scaling-stroke"/>`:'')}
+function pick(){for(let t=0;t<200;t++){const s=data[rnd(data.length)],i=rnd(s.d.closes.length-20),y=s.d.closes.slice(i,i+21).map(Number),k=s.id+i;if(y[20]===y[19]||q.includes(k)||!y.every(Number.isFinite))continue;q.push(k);return{id:s.id,y,date:s.d.dates[i+19]}}}
+function round(){cur=pick();$('name').textContent=`${NAMES[cur.id]} (${cur.id})`;$('when').textContent=`Chart ${n+1} of ${N}. 20 trading days to ${day(cur.date)}.`;chart(cur);$('btns').hidden=false;$('next').hidden=true;$('say').textContent='What happened the next day?'}
+function start(){q=[];n=me=coin=0;$('me').textContent=$('coin').textContent=0;$('intro').hidden=$('end').hidden=true;$('play').hidden=false;round()}
+$('go').onclick=()=>{$('err').textContent='Loading prices…';load.then(()=>{$('err').textContent='';start()}).catch(()=>{$('err').textContent='The prices didn’t load. Refresh the page to try again.'})};
+$('btns').onclick=e=>{const d=+e.target.closest('button')?.dataset.d;if(!d)return;const m=(cur.y[20]/cur.y[19]-1)*100,r=Math.sign(m),f=Math.random()<.5?1:-1;if(d===r)me++;if(f===r)coin++;n++;$('me').textContent=me;$('coin').textContent=coin;chart(cur,true);$('say').textContent=`${d===r?'Right.':'Not this time.'} It ${m>0?'rose':'fell'} ${Math.abs(m).toFixed(2)}%. The coin said ${f>0?'higher':'lower'}, ${f===r?'so it scored':'so it missed'}.`;$('btns').hidden=true;$('next').hidden=false;$('next').textContent=n<N?'Next chart':'See your result';$('next').focus()};
+$('next').onclick=()=>{if(n<N)return round();$('play').hidden=true;$('end').hidden=false;$('res').textContent=`${me} – ${coin}`;$('head').textContent=me>coin?'You beat the coin':me<coin?'The coin beat you':'You tied a coin';$('why').textContent=me>coin?'Nice. Now see if you can do it again, because ten calls is mostly luck.':'Don’t feel bad. One-day moves are close to random, even for professionals.';$('msg').textContent=''};
+$('again').onclick=start;
+$('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0],text=`I got ${me}/10 calling real stocks. A coin flip got ${coin}. Can you beat it?`;try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);$('msg').textContent='Copied. Paste it to a friend.'}}catch(e){if(e.name!=='AbortError')$('msg').textContent=text+' '+url}};
+}
+</script>
+</body>
+</html>
