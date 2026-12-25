@@ -16,6 +16,7 @@ from update_prices import get, yahoo, stooq, NY, TOLERANCE, session_closed
 LIST_URL = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 NEWS_URL = "https://news.google.com/rss/search?q=stock+market+OR+%22S%26P+500%22+when:1d&hl=en-US&gl=US&ceid=US:en"
 KEEP_DAYS = 90
+TIME_LIMIT = 40 * 60       # seconds; stop looking up more stocks after this and save what we have
 
 
 def load(path, default):
@@ -59,11 +60,15 @@ def build_sp500(main, old):
     c = {}
     stooq_ok = 0
     disagree = 0
+    started = time.monotonic()
+    skipped = 0
     for i, t in enumerate(sorted(cos)):
         prev = dict(zip(old_axis, old_c.get(t, [])))
         row = [prev.get(d) for d in axis]
         missing = [d for d, v in zip(axis, row) if v is None]
-        if missing:
+        if missing and time.monotonic() - started > TIME_LIMIT:
+            skipped += 1
+        elif missing:
             try:
                 a = yahoo_long(t) if len(missing) >= 20 else yahoo(t)
             except Exception:
@@ -93,6 +98,8 @@ def build_sp500(main, old):
            "names": {t: cos[t]["n"] for t in c}, "sectors": {t: cos[t]["s"] for t in c},
            "source": "Yahoo Finance, checked against Stooq"}
     print(f"S&P 500 prices: {len(c)} stocks, {len(axis)} days through {axis[-1] if axis else '?'}.")
+    if skipped:
+        print(f"Note: ran out of time, {skipped} stocks will be tried again next run.")
     if disagree:
         print(f"Note: {disagree} prices skipped because the two sources disagreed.")
     if stooq_ok == 0:

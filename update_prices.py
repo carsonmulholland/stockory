@@ -22,15 +22,25 @@ MUST_HAVE = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA",
 UA = {"User-Agent": "Mozilla/5.0 (StockoryPriceBot)"}
 
 
+DOWN = {}                 # site -> failed requests in a row
+GIVE_UP = 3               # after this many in a row, stop asking that site today
+
+
 def get(url, tries=3):
+    site = url.split("/")[2]
+    if DOWN.get(site, 0) >= GIVE_UP:
+        raise ConnectionError(site + " is not answering today")
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=20) as r:
-                return r.read().decode("utf-8", "replace")
+                text = r.read().decode("utf-8", "replace")
+                DOWN[site] = 0
+                return text
         except Exception as e:  # network hiccup: wait and retry
             last = e
             time.sleep(2 + i * 3)
+    DOWN[site] = DOWN.get(site, 0) + 1
     raise last
 
 
@@ -125,6 +135,10 @@ def main():
             meta["d"]["asOf"] = common
             meta["d"]["updated"] = int(time.time() * 1000)
             meta["d"]["source"] = "Yahoo Finance, checked against Stooq"
+
+    # Save the main prices first, so the slower step below can never lose them
+    with open(FILE, "w") as f:
+        json.dump(docs, f, separators=(",", ":"))
 
     # S&P 500 prices for portfolios, and the day's market headlines
     try:
