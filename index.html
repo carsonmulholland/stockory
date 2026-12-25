@@ -1979,7 +1979,9 @@ if(/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname))fetch(
     try{if(ptLive()){if(user.erase)await user.erase();else await db.doc('preds/'+uid).set({weeks:{},t:0})}
       for(const k of Object.keys(localStorage))if(k.startsWith('bw.')&&k!=='bw.age')localStorage.removeItem(k);if(localStorage.getItem('bw.age')==='ok')localStorage.removeItem('bw.age');
       $('eraseMsg').textContent='Done. Your Stockory data is erased.';setTimeout(()=>location.reload(),1500)}catch(e){b.disabled=false;$('eraseMsg').textContent='Your online data could not be erased just now. Nothing was removed. Please try again.'}}})();
-const offMsg=()=>window.STOCKORY_AGE==='ask'?'Answer the quick question under "Play online with others" near the top of the page to turn this on.':'Online play is off on this device, so this part is turned off. Everything else works.';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-age-go]');if(!b)return;try{sessionStorage.setItem('skBack',b.closest('section')?.id||'')}catch(x){}$('ageBand').scrollIntoView({behavior:'smooth',block:'center'});$('ageM').focus({preventScroll:true})});
+try{const id=sessionStorage.getItem('skBack');if(id&&!window.STOCKORY_AGE){sessionStorage.removeItem('skBack');let n=0;const go=()=>{const el=$(id);if(!el)return;if(ptLive()||++n>40){renderRest();el.scrollIntoView()}else setTimeout(go,150)};setTimeout(go,300)}}catch(x){}
+const offMsg=()=>window.STOCKORY_AGE==='ask'?'One quick question first, then you can play with other people.<br><button type="button" class="go" data-age-go style="margin-top:12px">Turn on online play</button>':'Online play is off on this device, so this part is turned off. Everything else works.';
 
 /* ===== Install on phone ===== */
 let instEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
