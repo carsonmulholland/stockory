@@ -1,0 +1,10 @@
+# Prices come straight from GitHub, so the daily price update doesn't need a new publish.
+[[redirects]]
+  from = "/prices.json"
+  to = "https://raw.githubusercontent.com/carsonmulholland/stockory/main/prices.json"
+  status = 200
+  force = true
+
+# Skip publishing when prices.json is the only thing that changed.
+[build]
+  ignore = "bash ./skip-price-publish.sh"
